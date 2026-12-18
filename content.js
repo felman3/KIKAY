@@ -41,7 +41,7 @@ window.CONTENT = {
       { id: "daisy",      name: "Daisy",          latin: "Bellis perennis",       prompt: "a day I keep replaying",
         message: "[Write about a day with her you keep thinking about.]" },
       { id: "lily",       name: "Lily",           latin: "Lilium",                prompt: "something I'm thankful for",
-        message: "[Write something you're thankful to her for.]" },
+        message: "Thank you for the way you take care of me, so gently and so completely, every single time. You never forget to let me know how you are, and through every hard time you have stayed right beside me. I am more thankful for you than I know how to say." },
       { id: "sampaguita", name: "Sampaguita",     latin: "Jasminum sambac",       prompt: "a promise",
         message: "[Write a promise you want to keep.]" },
       { id: "cosmos",     name: "Cosmos",         latin: "Cosmos bipinnatus",     prompt: "what I hope for us",
