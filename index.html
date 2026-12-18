@@ -8,18 +8,20 @@
 <meta property="og:title" content="for Kikay">
 <meta property="og:description" content="something made for you, by hand">
 <meta name="theme-color" content="#f4ecdd">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23f6f0e4%22/%3E%3Ctext x=%2232%22 y=%2245%22 font-family=%22Georgia%22 font-style=%22italic%22 font-size=%2238%22 text-anchor=%22middle%22 fill=%22%236e2633%22%3EK%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=La+Belle+Aurore&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/mirror.webp" imagesrcset="img/mirror-s.webp 675w, img/mirror.webp 1350w" imagesizes="(max-width:700px) 82vw, 60vh">
+<link rel="preload" as="image" href="img/mirror.webp" imagesrcset="img/mirror-s.webp 675w, img/mirror.webp 1350w" imagesizes="(max-width:700px) 78vw, 64vh" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to the story</a>
 
 <!-- persistent UI -->
 <button class="sound" id="sound" aria-pressed="false" hidden><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="sound-label">sound off</span></button>
-<nav class="chapter" id="chapter" aria-hidden="true"><span class="chapter-no">01</span><span class="chapter-name">Hello</span></nav>
+<nav class="chapter" id="chapter" aria-hidden="true"><span class="chapter-no">01</span><span class="chapter-rule"></span><span class="chapter-name">Hello</span></nav>
 
 <!-- 01 ─ opening -->
 <section class="opening" id="opening" data-chapter="01" data-name="Hello">
@@ -47,10 +49,13 @@
 <!-- 02 ─ the first photograph -->
 <section class="first" id="first" data-chapter="02" data-name="The first photograph">
   <div class="first-stage">
-    <div class="first-photo" id="firstPhoto">
-      <img src="img/mirror.webp" srcset="img/mirror-s.webp 675w, img/mirror.webp 1350w" sizes="(max-width:700px) 82vw, 60vh"
-           alt="Kikay and me in the arched mirror at Yabangan Brew, the mirror reads Hello there" decoding="async">
-      <div class="first-shade"></div>
+    <div class="first-print" id="firstPrint">
+      <div class="print-back" aria-hidden="true"><span class="hand print-date" data-c="first.date"></span></div>
+      <div class="first-photo" id="firstPhoto">
+        <img src="img/mirror.webp" srcset="img/mirror-s.webp 675w, img/mirror.webp 1350w" sizes="(max-width:700px) 78vw, 64vh"
+             alt="Kikay and me in the arched mirror at Yabangan Brew; the mirror reads Hello there" decoding="async" fetchpriority="high">
+        <div class="first-light" aria-hidden="true"></div>
+      </div>
     </div>
     <h2 class="first-big" data-c="first.big"></h2>
     <p class="hand first-hand" data-c="first.hand"></p>
@@ -64,20 +69,27 @@
 
 <!-- 03 ─ the garden -->
 <section class="garden" id="garden" data-chapter="03" data-name="The garden">
+  <div class="sun" aria-hidden="true"></div>
   <header class="plate-head">
     <p class="smallcaps plate-no">Plate III</p>
     <h2 class="plate-title" data-c="garden.title"></h2>
     <p class="plate-intro" data-c="garden.intro"></p>
   </header>
   <div class="garden-bed" id="gardenBed" role="group" aria-label="Seven flowers; each opens a note"></div>
-  <ol class="garden-index" id="gardenIndex"></ol>
+  <ol class="garden-index" id="gardenIndex" aria-label="Key to the flowers"></ol>
   <div class="note" id="note" role="dialog" aria-modal="false" aria-labelledby="noteName" hidden>
     <span class="tape" aria-hidden="true"></span>
     <button class="note-close" id="noteClose" aria-label="Close note">×</button>
+    <div class="note-fig" id="noteFig"></div>
     <p class="smallcaps note-meta" id="noteMeta"></p>
     <h3 class="note-name" id="noteName"></h3>
     <p class="hand note-prompt" id="notePrompt"></p>
     <p class="note-msg" id="noteMsg"></p>
+    <div class="note-nav">
+      <button id="notePrev" aria-label="Previous flower">← <span>previous</span></button>
+      <span class="note-count" id="noteCount"></span>
+      <button id="noteNext" aria-label="Next flower"><span>next</span> →</button>
+    </div>
   </div>
 </section>
 
@@ -88,20 +100,24 @@
   <div class="letter-stage" id="letterStage">
     <p class="smallcaps letter-kicker">a letter for Kikay</p>
     <div class="envelope" id="envelope">
-      <div class="env-back"></div>
-      <div class="env-paper"><span></span><span></span><span></span></div>
-      <div class="env-front"></div>
-      <div class="env-flap"></div>
-      <button class="seal" id="openLetter" aria-label="Open the letter"><span>K</span></button>
+      <div class="env-back"><div class="env-liner"></div></div>
+      <div class="env-paper"><span></span><span></span><span></span><span></span></div>
+      <div class="env-front"><span class="hand env-to">for Kikay</span></div>
+      <div class="env-flap"><div class="env-flap-liner"></div></div>
+      <button class="seal" id="openLetter" aria-label="Break the seal and open the letter">
+        <span class="seal-half seal-l"></span><span class="seal-half seal-r"></span><span class="seal-k">K</span>
+      </button>
     </div>
     <p class="hand letter-hint">break the seal</p>
   </div>
   <article class="paper" id="paper" aria-live="polite" hidden>
+    <div class="paper-fold" aria-hidden="true"></div>
     <figure class="sketch">
       <span class="clip" aria-hidden="true"></span>
       <img src="img/sketch.webp" alt="An illustrated drawing of the two of us" loading="lazy" decoding="async">
       <figcaption class="hand" data-c="letter.sketchCaption"></figcaption>
     </figure>
+    <p class="hand paper-date">December 2026</p>
     <p class="hand paper-salute" data-c="letter.salutation"></p>
     <div class="paper-body" id="paperBody"></div>
     <p class="hand paper-close" data-c="letter.closing"></p>
@@ -112,11 +128,18 @@
 <!-- 05 ─ memories -->
 <section class="memories" id="memories" data-chapter="05" data-name="Our memories">
 
-  <figure class="bleed" id="bleed">
-    <div class="bleed-frame"><img src="img/f1-look.webp" srcset="img/f1-look-s.webp 900w, img/f1-look.webp 1800w" sizes="100vw"
-         alt="Across a table, Kikay smiling at me while I rest my chin on my hand" loading="lazy" decoding="async"></div>
-    <figcaption class="bleed-text"><span class="smallcaps">Chapter five</span><blockquote data-c="memories.theme"></blockquote></figcaption>
-  </figure>
+  <div class="push" id="push">
+    <div class="push-stage">
+      <div class="push-frame" id="pushFrame">
+        <div class="push-border" id="pushBorder" aria-hidden="true"></div>
+        <div class="push-photo" id="pushPhoto">
+          <img src="img/f1-look.webp" srcset="img/f1-look-s.webp 900w, img/f1-look.webp 1800w" sizes="100vw"
+               alt="Across a table, Kikay smiling at me while I rest my chin on my hand" loading="lazy" decoding="async">
+        </div>
+      </div>
+      <div class="push-text" id="pushText"><span class="smallcaps">Chapter five</span><blockquote data-c="memories.theme"></blockquote></div>
+    </div>
+  </div>
 
   <div class="sheet" id="sheet">
     <div class="sheet-stage">
@@ -128,24 +151,29 @@
     </div>
   </div>
 
-  <div class="prints" id="prints"></div>
+  <div class="album" id="album">
+    <p class="hand album-note" aria-hidden="true">later, more of us</p>
+    <div class="prints" id="prints"></div>
+  </div>
 
   <div class="portraits" id="portraits">
-    <p class="portraits-name" aria-hidden="true">Kikay</p>
+    <p class="portraits-name" id="portraitsName" aria-hidden="true">Kikay</p>
   </div>
+  <div class="dusk" aria-hidden="true"></div>
 </section>
 
 <!-- 06 ─ the last page -->
 <section class="final" id="final" data-chapter="06" data-name="The last page">
   <div class="final-stage">
     <div class="final-photo" id="finalPhoto">
-      <img src="img/sunset.webp" srcset="img/sunset-s.webp 900w, img/sunset.webp 1800w" sizes="(max-width:700px) 100vw, 70vw"
+      <img src="img/sunset.webp" srcset="img/sunset-s.webp 900w, img/sunset.webp 1800w" sizes="(max-width:700px) 100vw, 64vw"
            alt="Kikay and me at sunset, golden light behind the trees" loading="lazy" decoding="async">
       <div class="final-dark"></div>
       <div class="final-sun"></div>
     </div>
-    <div class="final-text">
-      <svg class="last-bloom" id="lastBloom" viewBox="0 0 160 260" aria-hidden="true"></svg>
+    <svg class="last-bloom" id="lastBloom" viewBox="0 0 160 260" aria-hidden="true"></svg>
+    <div class="final-text" id="finalText">
+      <div class="bloom-slot" id="bloomSlot"></div>
       <div class="final-lines" id="finalLines"></div>
       <p class="hand final-sign" data-c="final.sign"></p>
       <p class="smallcaps final-coda" data-c="final.coda"></p>
@@ -158,6 +186,13 @@
 </section>
 
 </main>
+
+<!-- a closer look at any photograph -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph" hidden>
+  <img id="lightImg" alt="">
+  <p class="hand light-date" id="lightDate"></p>
+  <button class="light-close" id="lightClose" aria-label="Close photograph">×</button>
+</div>
 
 <!-- shared SVG symbols -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

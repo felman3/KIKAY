@@ -1,6 +1,11 @@
-/* Choreography: opening, scroll-driven scenes, the letter, chapter marks.
-   Everything that moves on scroll is read once per frame from one loop
-   and written as transform / opacity / clip-path. */
+/* Choreography for the six chapters. Everything that moves on scroll is
+   measured once per frame from one loop and written only as transform,
+   opacity or clip-path. Each chapter gets its own movement:
+   02 doors of light, then the photograph settles into a print
+   03 a garden that draws itself
+   04 a sheet of paper laid over the garden; a seal that breaks
+   05 a print that grows into the whole screen; film; an album
+   06 quiet, one flower, the light comes up, a few words, dusk */
 (function () {
   const C = window.CONTENT;
   const $ = s => document.querySelector(s);
@@ -10,125 +15,184 @@
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isPh = s => /^\s*\[/.test(s || '');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  /* ---------- fill content ---------- */
+  /* ---------- content ---------- */
   const get = path => path.split('.').reduce((o, k) => o && o[k], C);
   document.querySelectorAll('[data-c]').forEach(el => {
     const v = get(el.dataset.c); if (v == null) return;
     if (v === '' && el.tagName === 'FIGCAPTION') { el.remove(); return; }
     el.textContent = v; if (isPh(v)) el.classList.add('ph');
   });
-  $('#paperBody').innerHTML = C.letter.paragraphs.map(p => `<p class="${isPh(p) ? 'ph' : ''}"></p>`).join('');
-  $('#paperBody').querySelectorAll('p').forEach((el, i) => el.textContent = C.letter.paragraphs[i]);
-  $('#finalLines').innerHTML = C.final.lines.map(() => '<p></p>').join('');
-  $('#finalLines').querySelectorAll('p').forEach((el, i) => { el.textContent = C.final.lines[i]; if (isPh(C.final.lines[i])) el.classList.add('ph'); });
+  $('#paperBody').innerHTML = C.letter.paragraphs.map(p => `<p${isPh(p) ? ' class="ph"' : ''}>${esc(p)}</p>`).join('');
+  $('#finalLines').innerHTML = C.final.lines.map(l => `<p${isPh(l) ? ' class="ph"' : ''}>${esc(l)}</p>`).join('');
 
   /* contact sheet: six frames, in the order they were taken */
   const frames = [
-    ['f1-look', '13:29:58', 'Across the table'], ['f2-hand', '13:31:20', 'His hand on her shoulder'], ['f3-hug', '13:34:41', 'Kikay hugging me from behind'],
-    ['f4-scrunch', '13:35:57', 'Kikay scrunching her nose'], ['f5-tongue', '13:36:00', 'Kikay sticking her tongue out'], ['f6-point', '13:37:47', 'Me pointing, Kikay surprised']
-  ];
-  const alts = ['Kikay smiling at me across the table', 'My hand reaching over to Kikay, who does not look impressed', 'Kikay hugging me from behind and grinning',
-    'Kikay scrunching her nose beside me', 'Kikay sticking her tongue out beside me', 'Me pointing at the camera, Kikay pointing at herself, surprised'];
-  $('#strip').innerHTML = frames.map(([img, time], i) => `
-    <figure class="frame">
-      <img src="img/${img}-s.webp" srcset="img/${img}-s.webp 900w, img/${img}.webp 1800w" sizes="(max-width:700px) 76vw, 66vh" alt="${alts[i]}" loading="lazy" decoding="async">
-      <figcaption><span>${time}</span><span>${i + 1}A  ▸</span></figcaption>
-      ${i === 0 ? `<svg class="mark" viewBox="0 0 100 80" preserveAspectRatio="none"><path d="M52 4C78 3 97 16 97 38C97 62 76 77 48 76C20 75 3 62 3 40C3 18 22 6 46 5C58 4.5 66 6 70 9"/></svg><span class="mark-text">${C.memories.sheet.mark}</span>` : ''}
+    ['f1-look', '13:29:58', 'Kikay smiling at me across the table'],
+    ['f2-hand', '13:31:20', 'My hand reaching over to Kikay, who does not look impressed'],
+    ['f3-hug', '13:34:41', 'Kikay hugging me from behind and grinning'],
+    ['f4-scrunch', '13:35:57', 'Kikay scrunching her nose beside me'],
+    ['f5-tongue', '13:36:00', 'Kikay sticking her tongue out beside me'],
+    ['f6-point', '13:37:47', 'Me pointing at the camera, Kikay pointing at herself, surprised']];
+  $('#strip').innerHTML = `<span class="strip-edge" aria-hidden="true">KIKAY 400 &nbsp;·&nbsp; 27 · V · 26</span>` + frames.map(([img, time, alt], i) => `
+    <figure class="frame" tabindex="0" role="button" data-zoom="img/${img}.webp" data-date="${C.memories.sheet.date}, ${time.slice(0, 5)}" aria-label="View larger: ${esc(alt)}">
+      <img src="img/${img}-s.webp" srcset="img/${img}-s.webp 900w, img/${img}.webp 1800w" sizes="(max-width:700px) 76vw, 66vh" alt="${esc(alt)}" loading="lazy" decoding="async">
+      <figcaption aria-hidden="true"><span>${time}</span><span>${i + 1}A ▸</span></figcaption>
+      ${i === 0 ? `<svg class="mark" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path d="M52 4C78 3 97 16 97 38C97 62 76 77 48 76C20 75 3 62 3 40C3 18 22 6 46 5C58 4.5 66 6 70 9"/></svg><span class="mark-text" aria-hidden="true">${esc(C.memories.sheet.mark)}</span>` : ''}
     </figure>`).join('');
 
-  /* prints and portraits */
+  /* album prints and portraits */
   const printAlt = { ceiling: 'Kikay and me in a low-angle selfie under a ceiling of speaker panels, a monstera behind us',
     branches: 'The two of us pulling faces in front of a painted branch panel', beige: 'Kikay and me up close, Kikay sticking her tongue out' };
   $('#prints').innerHTML = C.memories.prints.map((p, i) => `
-    <figure class="print print-${i + 1}">
-      <img src="img/${p.img}-s.webp" srcset="img/${p.img}-s.webp 900w, img/${p.img}.webp 1800w" sizes="(max-width:700px) 80vw, 40vw" alt="${printAlt[p.img] || ''}" loading="lazy" decoding="async">
-      <figcaption><span class="date">${p.date}</span><span class="cap ${isPh(p.caption) ? 'ph' : ''}"></span></figcaption>
-    </figure>`).join('');
-  $('#prints').querySelectorAll('.cap').forEach((el, i) => { const t = C.memories.prints[i].caption; if (t) el.textContent = t; else el.remove(); });
+    <figure class="print print-${i + 1}" tabindex="0" role="button" data-zoom="img/${p.img}.webp" data-date="${esc(p.date)}" aria-label="View larger: ${esc(printAlt[p.img] || p.date)}">
+      <span class="tape" aria-hidden="true"></span>
+      <img src="img/${p.img}-s.webp" srcset="img/${p.img}-s.webp 900w, img/${p.img}.webp 1800w" sizes="(max-width:700px) 74vw, 36vw" alt="${esc(printAlt[p.img] || '')}" loading="lazy" decoding="async">
+      <figcaption><span class="date">${esc(p.date)}</span>${p.caption ? `<span class="cap${isPh(p.caption) ? ' ph' : ''}">${esc(p.caption)}</span>` : ''}</figcaption>
+    </figure>`).join('') + '<svg class="pressed-print" viewBox="0 0 200 300" aria-hidden="true"><use href="#pressedFern"/></svg>';
   const portAlt = { 'kikay-wink': 'Kikay winking and scrunching her face at the camera', 'kikay-bear': 'Kikay smiling, hugging a grey bear pillow against a green curtain' };
   $('#portraits').insertAdjacentHTML('beforeend', C.memories.portraits.map((p, i) => `
-    <figure class="portrait portrait-${i + 1}">
-      <div class="pic"><img src="img/${p.img}-s.webp" srcset="img/${p.img}-s.webp 675w, img/${p.img}.webp 1350w" sizes="(max-width:700px) 80vw, 44vw" alt="${portAlt[p.img] || 'Kikay'}" loading="lazy" decoding="async"></div>
-      <figcaption><span class="date">${p.date}</span><p class="cap ${isPh(p.caption) ? 'ph' : ''}"></p></figcaption>
+    <figure class="portrait portrait-${i + 1}" tabindex="0" role="button" data-zoom="img/${p.img}.webp" data-date="${esc(p.date)}" aria-label="View larger: ${esc(portAlt[p.img] || 'Kikay')}">
+      <div class="pic"><img src="img/${p.img}-s.webp" srcset="img/${p.img}-s.webp 675w, img/${p.img}.webp 1350w" sizes="(max-width:700px) 80vw, 42vw" alt="${esc(portAlt[p.img] || 'Kikay')}" loading="lazy" decoding="async"></div>
+      <figcaption><span class="date">${esc(p.date)}</span>${p.caption ? `<p class="cap${isPh(p.caption) ? ' ph' : ''}">${esc(p.caption)}</p>` : ''}</figcaption>
     </figure>`).join(''));
-  $('#portraits').querySelectorAll('.cap').forEach((el, i) => { const t = C.memories.portraits[i].caption; if (t) el.textContent = t; else el.remove(); });
 
-  /* last bloom: a single cosmos drawn in one line */
+  /* the last flower: a cosmos, the one that holds "∞" in the garden */
   (function () {
     const TAU = Math.PI * 2, cx = 80, cy = 70;
+    const pt = (r, t) => `${(cx + r * Math.cos(t)).toFixed(1)} ${(cy + r * Math.sin(t)).toFixed(1)}`;
     let d = '';
     for (let i = 0; i < 8; i++) {
-      const a = i * TAU / 8 - Math.PI / 2, w = .33, L = 52;
-      const pt = (r, t) => `${(cx + r * Math.cos(t)).toFixed(1)} ${(cy + r * Math.sin(t)).toFixed(1)}`;
-      d += `M${cx} ${cy}C${pt(L * .5, a - w)} ${pt(L * 1.02, a - w * .7)} ${pt(L, a)}C${pt(L * 1.02, a + w * .7)} ${pt(L * .5, a + w)} ${cx} ${cy}`;
+      const a = i * TAU / 8 - Math.PI / 2 + .2, w = .34, L = 52;
+      d += `M${cx} ${cy}C${pt(L * .5, a - w)} ${pt(L * 1.02, a - w * .75)} ${pt(L, a - w * .38)}L${pt(L * .9, a - .07)}L${pt(L * 1.01, a)}L${pt(L * .9, a + .07)}L${pt(L, a + w * .38)}C${pt(L * 1.02, a + w * .75)} ${pt(L * .5, a + w)} ${cx} ${cy}`;
     }
-    $('#lastBloom').innerHTML = `<path class="fill" d="${d}"/><path class="ln stem" d="M80 258C76 210 86 160 80 80"/><path class="ln leafl" d="M79 190C60 180 50 164 48 146C66 154 76 168 79 190Z"/><path class="ln petals" d="${d}"/><circle class="ln" cx="${cx}" cy="${cy}" r="7"/>`;
-    $('#lastBloom').querySelectorAll('.ln').forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p._L = L; });
+    let leaf = 'M80 196Q60 190 44 178';
+    for (let i = 1; i < 5; i++) { const x = 80 - i * 8, y = 196 - i * 4.5; leaf += `M${x} ${y}q-4 -8 -10 -12M${x} ${y}q-8 2 -13 8`; }
+    $('#lastBloom').innerHTML = `<path class="fill" d="${d}"/><circle class="disc" cx="${cx}" cy="${cy}" r="9"/>
+      <path class="ln green" d="M80 258C76 220 86 170 80 82"/><path class="ln green" d="${leaf}"/><path class="ln" d="${d}"/><circle class="ln" cx="${cx}" cy="${cy}" r="9"/>`;
+    $('#lastBloom').querySelectorAll('.ln').forEach(p => { p.setAttribute('pathLength', 1); p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1; });
   })();
 
-  /* ---------- opening ---------- */
+  /* ---------- opening & sound ---------- */
   const html = document.documentElement, soundBtn = $('#sound'), chapter = $('#chapter');
+  let started = false;
   function setSound(on) {
     if (on) { if (!Sound.start()) return; } else Sound.stop();
     soundBtn.setAttribute('aria-pressed', on);
     soundBtn.querySelector('.sound-label').textContent = on ? 'sound on' : 'sound off';
   }
   function begin(withSound) {
+    if (started) return;
+    started = true;
     if (withSound) setSound(true);
     soundBtn.hidden = false;
     $('#opening').classList.add('gone');
     html.classList.remove('locked');
     window.scrollTo(0, 0);
-    setTimeout(() => chapter.classList.add('show'), 1400);
-    started = true;
+    setTimeout(() => chapter.classList.add('show'), 1500);
+    setTimeout(() => $('#opening').setAttribute('aria-hidden', 'true'), 1700);
   }
-  let started = false;
   $('#begin').addEventListener('click', () => begin(false));
   $('#beginSound').addEventListener('click', () => begin(true));
+  $('.skip').addEventListener('click', () => begin(false));
   soundBtn.addEventListener('click', () => setSound(!Sound.on));
-  $('#again').addEventListener('click', e => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-  });
+  $('#again').addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
 
   /* ---------- the letter ---------- */
   $('#openLetter').addEventListener('click', () => {
     const env = $('#envelope'), stage = $('#letterStage'), paper = $('#paper');
-    env.classList.add('opening-env');
-    if (Sound.on) Sound.chime();
+    if (env.classList.contains('opened')) return;
+    env.classList.add('opened');
+    if (Sound.on) Sound.paper();
     setTimeout(() => {
       stage.classList.add('done');
       paper.hidden = false;
       requestAnimationFrame(() => requestAnimationFrame(() => paper.classList.add('in')));
-      paper.querySelectorAll('.paper-body p').forEach((p, i) => setTimeout(() => p.classList.add('in'), 700 + i * 650));
       setTimeout(() => {
-        const top = paper.getBoundingClientRect().top + scrollY - Math.min(90, innerHeight * .1);
+        const top = paper.getBoundingClientRect().top + scrollY - Math.min(110, innerHeight * .12);
         window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
-      }, reduce ? 0 : 1250);
-    }, reduce ? 0 : 1900);
+        paper.setAttribute('tabindex', '-1'); paper.focus({ preventScroll: true });
+      }, reduce ? 0 : 900);
+    }, reduce ? 0 : 2100);
   });
+
+  /* ---------- a closer look at a photograph ---------- */
+  const lb = $('#lightbox'), lbImg = $('#lightImg');
+  let lbFrom = null, lbFocus = null;
+  function rectTransform(from, to) {
+    const s = from.width / to.width;
+    return `translate(${(from.left + from.width / 2) - (to.left + to.width / 2)}px,${(from.top + from.height / 2) - (to.top + to.height / 2)}px) scale(${s})`;
+  }
+  function openLight(fig) {
+    const img = fig.querySelector('img');
+    lbFrom = img; lbFocus = document.activeElement;
+    lbImg.src = img.currentSrc || img.src; lbImg.alt = img.alt;
+    $('#lightDate').textContent = fig.dataset.date || '';
+    lb.hidden = false;
+    const big = new Image(); big.src = fig.dataset.zoom; big.decode().then(() => { if (!lb.hidden) lbImg.src = big.src; }).catch(() => {});
+    lbImg.style.transition = 'none';
+    lbImg.style.transform = reduce ? 'none' : rectTransform(img.getBoundingClientRect(), lbImg.getBoundingClientRect());
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      lb.classList.add('open');
+      lbImg.style.transition = 'transform .7s cubic-bezier(.22,.61,.36,1)';
+      lbImg.style.transform = 'none';
+    }));
+    $('#lightClose').focus({ preventScroll: true });
+  }
+  function closeLight() {
+    if (lb.hidden) return;
+    lb.classList.remove('open');
+    if (!reduce && lbFrom) lbImg.style.transform = rectTransform(lbFrom.getBoundingClientRect(), lbImg.getBoundingClientRect());
+    setTimeout(() => { lb.hidden = true; lbImg.style.transform = 'none'; }, reduce ? 0 : 560);
+    if (lbFocus && lbFocus.focus) lbFocus.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', e => {
+    const fig = e.target.closest('[data-zoom]');
+    if (fig) openLight(fig);
+  });
+  document.addEventListener('keydown', e => {
+    const fig = e.target.closest && e.target.closest('[data-zoom]');
+    if (fig && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLight(fig); }
+    if (e.key === 'Escape') closeLight();
+  });
+  lb.addEventListener('click', closeLight);
 
   /* ---------- reveal on view ---------- */
   const rio = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     e.target.classList.add('in'); rio.unobserve(e.target);
-  }), { threshold: .25, rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.print,.portrait').forEach((el, i) => {
-    if (el.classList.contains('print')) el.style.transitionDelay = (i * .25) + 's';
-    rio.observe(el);
-  });
+  }), { threshold: .22, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.print').forEach((el, i) => { el.style.transitionDelay = `${i * .28}s, ${i * .28}s, 0s`; rio.observe(el); });
+  document.querySelectorAll('.portrait').forEach(el => rio.observe(el));
 
   /* ---------- scroll scenes ---------- */
-  const first = $('#first'), fPhoto = $('#firstPhoto'), fImg = fPhoto.querySelector('img'), fShade = fPhoto.querySelector('.first-shade');
+  const first = $('#first'), fPrint = $('#firstPrint'), fPhoto = $('#firstPhoto'), fImg = fPhoto.querySelector('img'), fLight = fPhoto.querySelector('.first-light');
+  const fBack = fPrint.querySelector('.print-back');
   const fBig = $('.first-big'), fHand = $('.first-hand'), fCap = $('.first-caption'), cue = $('.scroll-cue');
-  const bleedImg = $('#bleed img'), sheet = $('#sheet'), strip = $('#strip');
-  const fin = $('#final'), finDark = $('.final-dark'), finSun = $('.final-sun'), finImg = $('#finalPhoto img'), bloom = $('#lastBloom');
+  const push = $('#push'), pPhoto = $('#pushPhoto'), pImg = pPhoto.querySelector('img'), pBorder = $('#pushBorder'), pFrame = $('#pushFrame'), pText = $('#pushText');
+  const sheet = $('#sheet'), strip = $('#strip'), pName = $('#portraitsName'), portraits = $('#portraits');
+  const fin = $('#final'), finPhoto = $('#finalPhoto'), finDark = $('.final-dark'), finSun = $('.final-sun'), finImg = finPhoto.querySelector('img');
+  const bloom = $('#lastBloom'), slot = $('#bloomSlot');
+  const bloomLines = [...bloom.querySelectorAll('.ln')], bloomFill = bloom.querySelector('.fill'), bloomDisc = bloom.querySelector('.disc');
   const sections = [...document.querySelectorAll('[data-chapter]')];
-  let vh = innerHeight, vw = innerWidth;
-  addEventListener('resize', () => { vh = innerHeight; vw = innerWidth; tick(true); });
+  let vh = innerHeight, vw = innerWidth, T = null, slotC = null;
 
-  // where the mirror sits inside the photo (fractions of the image)
+  function layout() {
+    vh = innerHeight; vw = innerWidth;
+    // where the photograph ends up after the push: full screen on wide screens,
+    // its own 4:3 shape on portrait screens so neither face is cropped
+    const narrow = vw / vh < .9;
+    T = narrow ? { x: 0, w: vw, h: vw * .75, y: Math.max(vh * .1, (vh - vw * .75) / 2 - vh * .1) } : { x: 0, y: 0, w: vw, h: vh };
+    Object.assign(pPhoto.style, { left: T.x + 'px', top: T.y + 'px', width: T.w + 'px', height: T.h + 'px' });
+    pPhoto.style.setProperty('--fade', 0);
+    const s = slot.getBoundingClientRect(), st = $('.final-stage').getBoundingClientRect();
+    slotC = { x: s.left - st.left + s.width / 2, y: s.top - st.top + s.height / 2, scale: s.height / 244 };
+    tick(true);
+  }
+  addEventListener('resize', () => { clearTimeout(layout.t); layout.t = setTimeout(layout, 120); });
+
+  // where the mirror sits inside the photograph (fractions of the image)
   const MIR = { l: .155, r: .787, t: .156, b: .859, ox: .471, oy: .507 }, Z0 = 1.25;
   function progress(el) {
     const r = el.getBoundingClientRect();
@@ -140,73 +204,92 @@
     if (!force && y === lastY) return;
     lastY = y;
 
-    /* 02 — the mirror opens like a pair of doors, then the camera pulls back */
+    /* 02 ─ light through the mirror, the camera pulls back, the moment becomes a print */
     const p = reduce ? 1 : progress(first);
     const W = fPhoto.offsetWidth, H = fPhoto.offsetHeight;
-    const a = ease(seg(p, .02, .34)), b = ease(seg(p, .4, .8));
-    const zoom = lerp(Z0, 1, b);
-    // mirror rectangle at full zoom
-    const mx = v => (MIR.ox + (v - MIR.ox) * Z0), my = v => (MIR.oy + (v - MIR.oy) * Z0);
+    const a = ease(seg(p, .02, .3)), b = ease(seg(p, .36, .66)), c = ease(seg(p, .76, .97));
+    const mx = v => MIR.ox + (v - MIR.ox) * Z0, my = v => MIR.oy + (v - MIR.oy) * Z0;
     const mL = mx(MIR.l) * W, mR = (1 - mx(MIR.r)) * W, mT = my(MIR.t) * H, mB = (1 - my(MIR.b)) * H;
-    const mW = W - mL - mR, half = mW / 2;
-    // stage A: a sliver of light widening to the mirror's arch
-    const open = lerp(.03, 1, a);
-    let L = mL + half * (1 - open), Rr = mR + half * (1 - open), T = mT, B = mB;
-    // stage B: from the arch out to the full frame
-    L = lerp(L, 0, b); Rr = lerp(Rr, 0, b); T = lerp(T, 0, b); B = lerp(B, 0, b);
-    const rad = lerp(Math.min(half * open, half), 2, b);
-    fPhoto.style.clipPath = `inset(${T.toFixed(1)}px ${Rr.toFixed(1)}px ${B.toFixed(1)}px ${L.toFixed(1)}px round ${rad.toFixed(1)}px ${rad.toFixed(1)}px 3px 3px)`;
-    fImg.style.transform = `scale(${zoom.toFixed(4)})`;
-    fShade.style.opacity = (1 - b * .7).toFixed(3);
-    const tA = seg(p, .12, .3), tB = seg(p, .22, .38), tC = seg(p, .7, .86);
+    const half = (W - mL - mR) / 2, open = lerp(.03, 1, a);
+    const L = lerp(mL + half * (1 - open), 0, b), R = lerp(mR + half * (1 - open), 0, b), Tp = lerp(mT, 0, b), B = lerp(mB, 0, b);
+    const rad = lerp(half * open, 0, b);
+    fPhoto.style.clipPath = `inset(${Tp.toFixed(1)}px ${R.toFixed(1)}px ${B.toFixed(1)}px ${L.toFixed(1)}px round ${rad.toFixed(1)}px ${rad.toFixed(1)}px 0 0)`;
+    fImg.style.transform = `scale(${lerp(Z0, 1, b).toFixed(4)})`;
+    fLight.style.opacity = (1 - b * .75 - c * .25).toFixed(3);
+    fBack.style.opacity = c.toFixed(3);
+    fPrint.style.transform = `translateY(${(-c * vh * .02).toFixed(1)}px) rotate(${(-2.4 * c).toFixed(2)}deg) scale(${(1 - .1 * c).toFixed(4)})`;
+    const tA = seg(p, .12, .3), tB = seg(p, .22, .38), tC = seg(p, .58, .74);
     fBig.style.opacity = tA.toFixed(3); fBig.style.transform = `translateY(${((1 - ease(tA)) * 30 - b * 40).toFixed(1)}px)`;
     fHand.style.opacity = tB.toFixed(3); fHand.style.transform = `translateY(${(-b * 26).toFixed(1)}px)`;
     fCap.style.opacity = tC.toFixed(3);
     cue.style.opacity = (.5 * (1 - seg(p, .02, .1))).toFixed(3);
 
-    /* 05 — full-bleed drift, then the contact sheet slides past */
-    if (vw > 700 && !reduce) {
-      const r = bleedImg.parentElement.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < vh) {
-        const q = clamp((vh - r.top) / (vh + r.height));
-        bleedImg.style.transform = `translateY(${(-q * 15).toFixed(2)}%)`;
-      }
-    }
+    /* 05a ─ a print, picked up and brought close until it is the whole room */
+    const q = reduce ? 1 : progress(push);
+    const g = ease(seg(q, .04, .62));
+    const sw = T.w * (vw / vh < .9 ? .64 : .4), sh = sw * .75;
+    const S = { x: T.x + (T.w - sw) / 2 + T.w * .04, y: T.y + (T.h - sh) / 2, w: sw, h: sh };
+    const Rx = lerp(S.x, T.x, g), Ry = lerp(S.y, T.y, g), Rw = lerp(S.w, T.w, g), Rh = lerp(S.h, T.h, g);
+    pPhoto.style.clipPath = `inset(${(Ry - T.y).toFixed(1)}px ${(T.x + T.w - Rx - Rw).toFixed(1)}px ${(T.y + T.h - Ry - Rh).toFixed(1)}px ${(Rx - T.x).toFixed(1)}px)`;
+    // the whole photograph sits inside the print, then grows with it
+    const sS = lerp(S.h / T.h, 1, g), ox = lerp(S.x + S.w / 2 - (T.x + T.w / 2), 0, g), oy = lerp(S.y + S.h / 2 - (T.y + T.h / 2), 0, g);
+    pImg.style.transform = `translate(${ox.toFixed(1)}px,${oy.toFixed(1)}px) scale(${sS.toFixed(4)})`;
+    const pad = lerp(12, 0, g);
+    Object.assign(pBorder.style, { left: (Rx - pad) + 'px', top: (Ry - pad) + 'px', width: (Rw + pad * 2) + 'px', height: (Rh + pad * 2 + lerp(36, 0, g)) + 'px', opacity: (1 - seg(g, .75, 1)).toFixed(3) });
+    const rot = lerp(2.2, 0, g);
+    pFrame.style.transform = `rotate(${rot.toFixed(2)}deg)`;
+    pFrame.style.transformOrigin = `${Rx + Rw / 2}px ${Ry + Rh / 2}px`;
+    const tq = seg(q, .64, .82);
+    if (vw / vh >= .9) pPhoto.style.setProperty('--fade', seg(q, .6, .8).toFixed(3));
+    pText.style.opacity = tq.toFixed(3);
+    pText.style.transform = `translateY(${((1 - ease(tq)) * 24).toFixed(1)}px)`;
+
+    /* 05b ─ the contact sheet slides past */
     const sp = reduce ? 0 : progress(sheet);
     const travel = Math.max(0, strip.scrollWidth - vw + vw * .12);
     strip.style.transform = `translateX(${(-ease(sp) * travel).toFixed(1)}px)`;
     if (sp > .04 || (reduce && sheet.getBoundingClientRect().top < vh * .6)) sheet.classList.add('marked');
 
-    /* 06 — the photograph comes up into the light; the last flower draws itself */
+    /* 05d ─ her name drifts slower than the portraits */
+    if (!reduce) {
+      const r = portraits.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vh) pName.style.transform = `translateY(${(-r.top * .18).toFixed(1)}px)`;
+    }
+
+    /* 06 ─ quiet. one flower. the light comes up. a few words. dusk. */
     const fp = reduce ? 1 : progress(fin);
-    const lit = ease(seg(fp, .05, .5));
-    finDark.style.opacity = (1 - lit).toFixed(3);
-    finSun.style.opacity = (seg(fp, .25, .6) * .9).toFixed(3);
-    finImg.style.transform = `scale(${lerp(1.08, 1, lit).toFixed(4)})`;
-    const draw = seg(fp, .35, .75);
-    bloom.querySelectorAll('.ln').forEach((pth, i) => {
-      const local = clamp(draw * 1.6 - i * .18);
-      pth.style.strokeDashoffset = (pth._L * (1 - local)).toFixed(1);
-    });
-    bloom.querySelector('.fill').style.fillOpacity = (seg(fp, .7, .85) * .35).toFixed(3);
-    fin.classList.toggle('lit', fp > .55);
-    fin.classList.toggle('signed', fp > .72);
+    const draw = seg(fp, .06, .34);
+    bloomLines.forEach((ln, i) => { ln.style.strokeDashoffset = (1 - clamp(draw * 1.9 - i * .3)).toFixed(3); });
+    bloomFill.style.fillOpacity = (seg(fp, .3, .4) * .38).toFixed(3);
+    bloomDisc.style.fillOpacity = (seg(fp, .32, .4) * .9).toFixed(3);
+    const mv = ease(seg(fp, .38, .56));
+    if (slotC) {
+      const bx = vw / 2, by = vh / 2 - 120 + 122, s0 = Math.min(1.5, vh / 520);
+      bloom.style.transform = `translate(${(lerp(0, slotC.x - bx, mv)).toFixed(1)}px,${(lerp(0, slotC.y - by, mv)).toFixed(1)}px) scale(${lerp(s0, slotC.scale, mv).toFixed(4)})`;
+    }
+    const show = ease(seg(fp, .42, .62)), lit = ease(seg(fp, .46, .7)), dusk = reduce ? 0 : ease(seg(fp, .9, 1));
+    finPhoto.style.opacity = show.toFixed(3);
+    finDark.style.opacity = (Math.max(1 - lit, dusk * .4)).toFixed(3);
+    finSun.style.opacity = (seg(fp, .52, .74) * .9 * (1 - dusk * .6)).toFixed(3);
+    finImg.style.transform = `scale(${lerp(1.08, 1, ease(seg(fp, .42, .95))).toFixed(4)})`;
+    fin.classList.toggle('lit', fp > .66);
+    fin.classList.toggle('signed', fp > .78);
 
     /* chapter mark */
-    const mid = vh * .5;
-    let cur = sections[0];
-    for (const s of sections) { const r = s.getBoundingClientRect(); if (r.top <= mid) cur = s; }
     if (started) {
+      const mid = vh * .5;
+      let cur = sections[0];
+      for (const s of sections) if (s.getBoundingClientRect().top <= mid) cur = s;
       chapter.querySelector('.chapter-no').textContent = cur.dataset.chapter;
       chapter.querySelector('.chapter-name').textContent = cur.dataset.name;
       const dark = cur.id === 'first' || cur.id === 'final';
       chapter.classList.toggle('on-dark', dark);
       soundBtn.classList.toggle('on-dark', dark);
+      chapter.classList.toggle('hide', cur.id === 'final' && fp < .97);
     }
   }
   function loop() { tick(); requestAnimationFrame(loop); }
-  tick(true); requestAnimationFrame(loop);
-
-  // images inside sticky scenes need their final size before the first measure
+  layout(); requestAnimationFrame(loop);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   fImg.decode && fImg.decode().then(() => tick(true)).catch(() => {});
 })();

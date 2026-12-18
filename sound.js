@@ -72,8 +72,25 @@ window.Sound = (() => {
     master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
     master.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.2);
   }
+  // the soft rustle of paper, made from filtered noise
+  function paper() {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime, len = 1.1, buf = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) * (Math.random() < .5 ? 1 : .35);
+    const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = .7;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    src.connect(bp); bp.connect(g); g.connect(master._in);
+    src.start(t);
+    setTimeout(() => pluck(66, .03), 700);
+  }
+  // fall silent while the page is hidden; pick up again on return
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx || !on) return;
+    if (document.hidden) ctx.suspend(); else ctx.resume();
+  });
   return {
-    start, stop,
+    start, stop, paper,
     get on() { return on; },
     chime() { pluck(melody[Math.random() * 3 | 0] + 12, .035); }
   };
