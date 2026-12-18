@@ -274,6 +274,7 @@
     document.getElementById('noteName').textContent = f.name;
     document.getElementById('notePrompt').textContent = f.prompt;
     fill(document.getElementById('noteMsg'), f.message);
+    document.getElementById('noteMsg').classList.toggle('big', f.message.trim().length <= 2);
     note.hidden = false; scrim.classList.add('on');
     requestAnimationFrame(() => requestAnimationFrame(() => note.classList.add('open')));
     readSet.add(i);

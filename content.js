@@ -35,19 +35,19 @@ window.CONTENT = {
     intro: "Seven flowers, each kept for one thing. Tap one to read it.",
     flowers: [
       { id: "rose",       name: "Rose",           latin: "Rosa",                  prompt: "what I love about you",
-        message: "[Write what you love about her.]" },
+        message: "Who you are. Your heart, your ways, the way you treat the people around you, and the way you treat me. Out of everything, that is what I love most." },
       { id: "tulip",      name: "Tulip",          latin: "Tulipa",                prompt: "the first thing I noticed",
-        message: "[Write the first thing you noticed about her.]" },
-      { id: "daisy",      name: "Daisy",          latin: "Bellis perennis",       prompt: "a day I keep replaying",
-        message: "[Write about a day with her you keep thinking about.]" },
+        message: "Your smile, and then your laugh. I noticed them first, and I still notice them every time." },
+      { id: "daisy",      name: "Daisy",          latin: "Bellis perennis",       prompt: "the days we're apart",
+        message: "Whenever we're not together, a part of me is always a little worried about you. I think that is just what caring about someone this much feels like." },
       { id: "lily",       name: "Lily",           latin: "Lilium",                prompt: "something I'm thankful for",
         message: "Thank you for the way you take care of me, so gently and so completely, every single time. You never forget to let me know how you are, and through every hard time you have stayed right beside me. I am more thankful for you than I know how to say." },
       { id: "sampaguita", name: "Sampaguita",     latin: "Jasminum sambac",       prompt: "a promise",
-        message: "[Write a promise you want to keep.]" },
+        message: "This one is a secret, hehe. Ask me in person." },
       { id: "cosmos",     name: "Cosmos",         latin: "Cosmos bipinnatus",     prompt: "what I hope for us",
-        message: "[Write what you hope for, for the two of you.]" },
+        message: "∞" },
       { id: "breath",     name: "Baby's breath",  latin: "Gypsophila paniculata", prompt: "the small things",
-        message: "[Write a small thing she does that you love.]" }
+        message: "Your crazy laugh. That one is my favourite sound in the world." }
     ]
   },
 
