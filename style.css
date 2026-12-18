@@ -35,6 +35,7 @@ a{color:inherit}
 .sound{position:fixed;top:max(16px,env(safe-area-inset-top));right:18px;z-index:70;display:flex;align-items:center;gap:9px;
   font-family:var(--body);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);
   padding:8px 4px;mix-blend-mode:multiply;transition:color .6s}
+.sound[hidden]{display:none}
 .sound.on-dark{color:var(--cream);mix-blend-mode:normal}
 .sound-bars{display:flex;gap:2px;align-items:flex-end;height:11px}
 .sound-bars i{width:2px;height:3px;background:currentColor;transition:height .4s}
