@@ -1,0 +1,96 @@
+/* ================================================================
+   EDIT THIS FILE.  Every personal word on the site lives here.
+
+   Anything still written inside [square brackets] is a placeholder.
+   Placeholders show up on the page in grey italic so they are easy
+   to spot. Replace the whole thing, brackets included, with your
+   own words, then redeploy.
+
+   Nothing here is invented about you two: the dates come from the
+   photo file names, "Yabangan Brew" is written on the mirror, and
+   the lines in quotes are ones you already gave me.
+   ================================================================ */
+
+window.CONTENT = {
+
+  /* 01 — the opening screen */
+  opening: {
+    hello: "Hello there,",          // echoes the words on the Yabangan Brew mirror
+    name: "Kaye",
+    line: "something made for you, by hand"
+  },
+
+  /* 02 — the first photograph (the mirror at Yabangan Brew) */
+  first: {
+    big: "Hello",
+    hand: "there.",
+    place: "Yabangan Brew",
+    date: "25 May 2026",
+    note: "the mirror said it first."
+  },
+
+  /* 03 — the garden. One flower per thing you want to say. */
+  garden: {
+    title: "The Garden",
+    intro: "Seven flowers, each kept for one thing. Tap one to read it.",
+    flowers: [
+      { id: "rose",       name: "Rose",           latin: "Rosa",                  prompt: "what I love about you",
+        message: "[Write what you love about her.]" },
+      { id: "tulip",      name: "Tulip",          latin: "Tulipa",                prompt: "the first thing I noticed",
+        message: "[Write the first thing you noticed about her.]" },
+      { id: "daisy",      name: "Daisy",          latin: "Bellis perennis",       prompt: "a day I keep replaying",
+        message: "[Write about a day with her you keep thinking about.]" },
+      { id: "lily",       name: "Lily",           latin: "Lilium",                prompt: "something I'm thankful for",
+        message: "[Write something you're thankful to her for.]" },
+      { id: "sampaguita", name: "Sampaguita",     latin: "Jasminum sambac",       prompt: "a promise",
+        message: "[Write a promise you want to keep.]" },
+      { id: "cosmos",     name: "Cosmos",         latin: "Cosmos bipinnatus",     prompt: "what I hope for us",
+        message: "[Write what you hope for, for the two of you.]" },
+      { id: "breath",     name: "Baby's breath",  latin: "Gypsophila paniculata", prompt: "the small things",
+        message: "[Write a small thing she does that you love.]" }
+    ]
+  },
+
+  /* 04 — the letter */
+  letter: {
+    salutation: "Dear Kaye,",
+    paragraphs: [
+      "[First paragraph of your letter. Start wherever feels right.]",
+      "[Second paragraph.]",
+      "[Third paragraph. Add or remove paragraphs freely; the page adjusts.]"
+    ],
+    closing: "[Your closing, e.g. Always,]",
+    signature: "[Your name]",
+    sketchCaption: "[A line about the drawing of you two]"
+  },
+
+  /* 05 — our memories */
+  memories: {
+    theme: "Some things are too special to be expressed in just one photograph.",
+    sheet: {
+      date: "27 May 2026",
+      span: "1:29 – 1:37 pm",
+      note: "six frames, eight minutes.",
+      mark: "this one."
+    },
+    prints: [
+      { img: "ceiling",  date: "16 Sep 2026", caption: "[A caption for this photo]" },
+      { img: "branches", date: "4 Oct 2026",  caption: "[A caption for this photo]" },
+      { img: "beige",    date: "2 Dec 2026",  caption: "[A caption for this photo]" }
+    ],
+    portraits: [
+      { img: "kaye-wink", date: "12 Nov 2026", caption: "[A line for this portrait of her]" },
+      { img: "kaye-bear", date: "6 Dec 2026",  caption: "[A line for this portrait of her]" }
+    ]
+  },
+
+  /* 06 — the last page (sunset, 4 Jul 2026) */
+  final: {
+    date: "4 Jul 2026",
+    lines: [
+      "[Your closing message to her. One or two short lines works best.]"
+    ],
+    sign: "for Kaye",
+    coda: "flowers that never wilt, written in code."   // from the first bouquet
+  }
+};

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" class="locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>for Kaye</title>
+<meta name="description" content="something made for you, by hand">
+<meta property="og:title" content="for Kaye">
+<meta property="og:description" content="something made for you, by hand">
+<meta name="theme-color" content="#f4ecdd">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=La+Belle+Aurore&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/mirror.webp" imagesrcset="img/mirror-s.webp 675w, img/mirror.webp 1350w" imagesizes="(max-width:700px) 82vw, 60vh">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- persistent UI -->
+<button class="sound" id="sound" aria-pressed="false" hidden><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="sound-label">sound off</span></button>
+<nav class="chapter" id="chapter" aria-hidden="true"><span class="chapter-no">01</span><span class="chapter-name">Hello</span></nav>
+
+<!-- 01 ─ opening -->
+<section class="opening" id="opening" data-chapter="01" data-name="Hello">
+  <div class="opening-inner">
+    <svg class="sprig" viewBox="0 0 120 260" aria-hidden="true">
+      <path class="draw" d="M62 258 C58 200 66 150 60 96 C56 60 64 34 70 8"/>
+      <path class="draw d2" d="M61 190 C40 178 26 160 22 138 C42 146 56 162 61 190Z"/>
+      <path class="draw d2" d="M62 150 C82 140 96 122 100 100 C80 108 66 124 62 150Z"/>
+      <path class="draw d3" d="M59 112 C42 102 34 86 34 68 C50 78 58 92 59 112Z"/>
+      <path class="draw d3" d="M64 72 C78 64 86 50 86 34 C74 42 66 54 64 72Z"/>
+      <circle class="bud" cx="70" cy="9" r="5.5"/>
+    </svg>
+    <p class="hand opening-hello" data-c="opening.hello"></p>
+    <h1 class="opening-name" data-c="opening.name"></h1>
+    <p class="smallcaps opening-line" data-c="opening.line"></p>
+    <div class="opening-actions">
+      <button class="begin" id="begin">Open</button>
+      <button class="begin begin-sound" id="beginSound">Open, with sound</button>
+    </div>
+  </div>
+</section>
+
+<main id="main">
+
+<!-- 02 ─ the first photograph -->
+<section class="first" id="first" data-chapter="02" data-name="The first photograph">
+  <div class="first-stage">
+    <div class="first-photo" id="firstPhoto">
+      <img src="img/mirror.webp" srcset="img/mirror-s.webp 675w, img/mirror.webp 1350w" sizes="(max-width:700px) 82vw, 60vh"
+           alt="Kaye and me in the arched mirror at Yabangan Brew, the mirror reads Hello there" decoding="async">
+      <div class="first-shade"></div>
+    </div>
+    <h2 class="first-big" data-c="first.big"></h2>
+    <p class="hand first-hand" data-c="first.hand"></p>
+    <div class="first-caption">
+      <p class="smallcaps"><span data-c="first.place"></span> &nbsp;·&nbsp; <span data-c="first.date"></span></p>
+      <p class="hand first-note" data-c="first.note"></p>
+    </div>
+    <p class="scroll-cue smallcaps" aria-hidden="true">scroll</p>
+  </div>
+</section>
+
+<!-- 03 ─ the garden -->
+<section class="garden" id="garden" data-chapter="03" data-name="The garden">
+  <header class="plate-head">
+    <p class="smallcaps plate-no">Plate III</p>
+    <h2 class="plate-title" data-c="garden.title"></h2>
+    <p class="plate-intro" data-c="garden.intro"></p>
+  </header>
+  <div class="garden-bed" id="gardenBed" role="group" aria-label="Seven flowers; each opens a note"></div>
+  <ol class="garden-index" id="gardenIndex"></ol>
+  <div class="note" id="note" role="dialog" aria-modal="false" aria-labelledby="noteName" hidden>
+    <span class="tape" aria-hidden="true"></span>
+    <button class="note-close" id="noteClose" aria-label="Close note">×</button>
+    <p class="smallcaps note-meta" id="noteMeta"></p>
+    <h3 class="note-name" id="noteName"></h3>
+    <p class="hand note-prompt" id="notePrompt"></p>
+    <p class="note-msg" id="noteMsg"></p>
+  </div>
+</section>
+
+<!-- 04 ─ the letter -->
+<section class="letter" id="letter" data-chapter="04" data-name="A letter">
+  <svg class="pressed pressed-a" viewBox="0 0 200 300" aria-hidden="true"><use href="#pressedFern"/></svg>
+  <svg class="pressed pressed-b" viewBox="0 0 200 300" aria-hidden="true"><use href="#pressedFern"/></svg>
+  <div class="letter-stage" id="letterStage">
+    <p class="smallcaps letter-kicker">a letter for Kaye</p>
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+      <div class="env-paper"><span></span><span></span><span></span></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <button class="seal" id="openLetter" aria-label="Open the letter"><span>K</span></button>
+    </div>
+    <p class="hand letter-hint">break the seal</p>
+  </div>
+  <article class="paper" id="paper" aria-live="polite" hidden>
+    <figure class="sketch">
+      <span class="clip" aria-hidden="true"></span>
+      <img src="img/sketch.webp" alt="An illustrated drawing of the two of us" loading="lazy" decoding="async">
+      <figcaption class="hand" data-c="letter.sketchCaption"></figcaption>
+    </figure>
+    <p class="hand paper-salute" data-c="letter.salutation"></p>
+    <div class="paper-body" id="paperBody"></div>
+    <p class="hand paper-close" data-c="letter.closing"></p>
+    <p class="hand paper-sign" data-c="letter.signature"></p>
+  </article>
+</section>
+
+<!-- 05 ─ memories -->
+<section class="memories" id="memories" data-chapter="05" data-name="Our memories">
+
+  <figure class="bleed" id="bleed">
+    <div class="bleed-frame"><img src="img/f1-look.webp" srcset="img/f1-look-s.webp 900w, img/f1-look.webp 1800w" sizes="100vw"
+         alt="Across a table, Kaye smiling at me while I rest my chin on my hand" loading="lazy" decoding="async"></div>
+    <figcaption class="bleed-text"><span class="smallcaps">Chapter five</span><blockquote data-c="memories.theme"></blockquote></figcaption>
+  </figure>
+
+  <div class="sheet" id="sheet">
+    <div class="sheet-stage">
+      <header class="sheet-head">
+        <p class="hand sheet-date" data-c="memories.sheet.date"></p>
+        <p class="smallcaps"><span data-c="memories.sheet.span"></span> &nbsp;·&nbsp; <span data-c="memories.sheet.note"></span></p>
+      </header>
+      <div class="strip-wrap"><div class="strip" id="strip"></div></div>
+    </div>
+  </div>
+
+  <div class="prints" id="prints"></div>
+
+  <div class="portraits" id="portraits">
+    <p class="portraits-name" aria-hidden="true">Kaye</p>
+  </div>
+</section>
+
+<!-- 06 ─ the last page -->
+<section class="final" id="final" data-chapter="06" data-name="The last page">
+  <div class="final-stage">
+    <div class="final-photo" id="finalPhoto">
+      <img src="img/sunset.webp" srcset="img/sunset-s.webp 900w, img/sunset.webp 1800w" sizes="(max-width:700px) 100vw, 70vw"
+           alt="Kaye and me at sunset, golden light behind the trees" loading="lazy" decoding="async">
+      <div class="final-dark"></div>
+      <div class="final-sun"></div>
+    </div>
+    <div class="final-text">
+      <svg class="last-bloom" id="lastBloom" viewBox="0 0 160 260" aria-hidden="true"></svg>
+      <div class="final-lines" id="finalLines"></div>
+      <p class="hand final-sign" data-c="final.sign"></p>
+      <p class="smallcaps final-coda" data-c="final.coda"></p>
+    </div>
+  </div>
+  <footer class="colophon">
+    <a href="#" id="again">↺ begin again</a>
+    <a href="bouquet.html">the first bouquet →</a>
+  </footer>
+</section>
+
+</main>
+
+<!-- shared SVG symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="pressedFern" viewBox="0 0 200 300">
+      <path d="M100 295 C98 220 104 150 96 70 C94 46 98 24 104 6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <g fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width=".9">
+        <path d="M99 250 C70 246 44 232 30 214 C58 214 82 228 99 250Z"/><path d="M100 236 C128 228 152 210 162 190 C134 194 112 212 100 236Z"/>
+        <path d="M98 200 C74 192 54 176 46 158 C70 160 88 176 98 200Z"/><path d="M100 186 C124 176 142 158 148 140 C124 146 106 164 100 186Z"/>
+        <path d="M97 150 C78 142 64 128 60 112 C80 116 92 130 97 150Z"/><path d="M99 136 C118 126 130 112 134 96 C114 102 102 116 99 136Z"/>
+        <path d="M97 104 C82 96 74 84 72 70 C88 76 96 88 97 104Z"/><path d="M99 92 C112 84 120 72 122 58 C108 64 100 76 99 92Z"/>
+        <path d="M100 60 C92 52 88 42 88 32 C98 38 102 48 100 60Z"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<script src="content.js"></script>
+<script src="sound.js"></script>
+<script src="garden.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
