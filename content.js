@@ -62,7 +62,7 @@ window.CONTENT = {
     ],
     closing: "Always,",
     signature: "Felimonyo",
-    sketchCaption: "[A line about the drawing of you two]"
+    sketchCaption: ""
   },
 
   /* 05 — our memories */
@@ -75,13 +75,13 @@ window.CONTENT = {
       mark: "this one."
     },
     prints: [
-      { img: "ceiling",  date: "16 Sep 2026", caption: "[A caption for this photo]" },
-      { img: "branches", date: "4 Oct 2026",  caption: "[A caption for this photo]" },
-      { img: "beige",    date: "2 Dec 2026",  caption: "[A caption for this photo]" }
+      { img: "ceiling",  date: "16 Sep 2026", caption: "" },
+      { img: "branches", date: "4 Oct 2026",  caption: "" },
+      { img: "beige",    date: "2 Dec 2026",  caption: "" }
     ],
     portraits: [
-      { img: "kaye-wink", date: "12 Nov 2026", caption: "[A line for this portrait of her]" },
-      { img: "kaye-bear", date: "6 Dec 2026",  caption: "[A line for this portrait of her]" }
+      { img: "kaye-wink", date: "12 Nov 2026", caption: "" },
+      { img: "kaye-bear", date: "6 Dec 2026",  caption: "" }
     ]
   },
 

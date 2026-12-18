@@ -15,6 +15,7 @@
   const get = path => path.split('.').reduce((o, k) => o && o[k], C);
   document.querySelectorAll('[data-c]').forEach(el => {
     const v = get(el.dataset.c); if (v == null) return;
+    if (v === '' && el.tagName === 'FIGCAPTION') { el.remove(); return; }
     el.textContent = v; if (isPh(v)) el.classList.add('ph');
   });
   $('#paperBody').innerHTML = C.letter.paragraphs.map(p => `<p class="${isPh(p) ? 'ph' : ''}"></p>`).join('');
@@ -44,14 +45,14 @@
       <img src="img/${p.img}-s.webp" srcset="img/${p.img}-s.webp 900w, img/${p.img}.webp 1800w" sizes="(max-width:700px) 80vw, 40vw" alt="${printAlt[p.img] || ''}" loading="lazy" decoding="async">
       <figcaption><span class="date">${p.date}</span><span class="cap ${isPh(p.caption) ? 'ph' : ''}"></span></figcaption>
     </figure>`).join('');
-  $('#prints').querySelectorAll('.cap').forEach((el, i) => el.textContent = C.memories.prints[i].caption);
+  $('#prints').querySelectorAll('.cap').forEach((el, i) => { const t = C.memories.prints[i].caption; if (t) el.textContent = t; else el.remove(); });
   const portAlt = { 'kaye-wink': 'Kaye winking and scrunching her face at the camera', 'kaye-bear': 'Kaye smiling, hugging a grey bear pillow against a green curtain' };
   $('#portraits').insertAdjacentHTML('beforeend', C.memories.portraits.map((p, i) => `
     <figure class="portrait portrait-${i + 1}">
       <div class="pic"><img src="img/${p.img}-s.webp" srcset="img/${p.img}-s.webp 675w, img/${p.img}.webp 1350w" sizes="(max-width:700px) 80vw, 44vw" alt="${portAlt[p.img] || 'Kaye'}" loading="lazy" decoding="async"></div>
       <figcaption><span class="date">${p.date}</span><p class="cap ${isPh(p.caption) ? 'ph' : ''}"></p></figcaption>
     </figure>`).join(''));
-  $('#portraits').querySelectorAll('.cap').forEach((el, i) => el.textContent = C.memories.portraits[i].caption);
+  $('#portraits').querySelectorAll('.cap').forEach((el, i) => { const t = C.memories.portraits[i].caption; if (t) el.textContent = t; else el.remove(); });
 
   /* last bloom: a single cosmos drawn in one line */
   (function () {
