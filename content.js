@@ -43,7 +43,7 @@ window.CONTENT = {
       { id: "lily",       name: "Lily",           latin: "Lilium",                prompt: "something I'm thankful for",
         message: "Thank you for the way you take care of me, so gently and so completely, every single time. You never forget to let me know how you are, and through every hard time you have stayed right beside me. I am more thankful for you than I know how to say." },
       { id: "sampaguita", name: "Sampaguita",     latin: "Jasminum sambac",       prompt: "a promise",
-        message: "This one is a secret, hehe. Ask me in person." },
+        message: "This one is a secret, hehe." },
       { id: "cosmos",     name: "Cosmos",         latin: "Cosmos bipinnatus",     prompt: "what I hope for us",
         message: "∞" },
       { id: "breath",     name: "Baby's breath",  latin: "Gypsophila paniculata", prompt: "the small things",
@@ -55,12 +55,13 @@ window.CONTENT = {
   letter: {
     salutation: "Dear Kaye,",
     paragraphs: [
-      "[First paragraph of your letter. Start wherever feels right.]",
-      "[Second paragraph.]",
-      "[Third paragraph. Add or remove paragraphs freely; the page adjusts.]"
+      "I made this for you because some things are easier for me to show than to say. So I wrote them down, and added some flowers that will never wilt.",
+      "You take care of me with so much care, and I don't always say thank you enough. You never forget to update me. And through every hard time, you were right there with me. I notice all of it, even the small things.",
+      "I love who you are. Your smile, your laugh, especially the crazy one, and the way you are with me. When we're apart, I worry about you more than I show. I think that's just what loving you feels like.",
+      "So this is a small thank you, for everything so far, and for everything after this."
     ],
-    closing: "[Your closing, e.g. Always,]",
-    signature: "[Your name]",
+    closing: "Always,",
+    signature: "Felimonyo",
     sketchCaption: "[A line about the drawing of you two]"
   },
 
@@ -88,7 +89,7 @@ window.CONTENT = {
   final: {
     date: "4 Jul 2026",
     lines: [
-      "[Your closing message to her. One or two short lines works best.]"
+      "For you, always. ∞"
     ],
     sign: "for Kaye",
     coda: "flowers that never wilt, written in code."   // from the first bouquet
