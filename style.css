@@ -19,7 +19,7 @@ html{background:var(--ivory);-webkit-text-size-adjust:100%}
 html.locked,html.locked body{overflow:hidden;height:100%}
 body{margin:0;color:var(--ink);font-family:var(--body);font-size:clamp(17px,.55vw + 14px,21px);line-height:1.65;
   overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-img{display:block;max-width:100%}
+img{display:block;max-width:100%;height:auto}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:1.5px solid var(--burgundy);outline-offset:4px}
@@ -30,7 +30,7 @@ a{color:inherit}
 .skip:focus{top:12px}
 
 /* paper grain over everything (static, cheap) */
-.grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.075;mix-blend-mode:multiply;
+.grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.05;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 1.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 
 /* ---------- persistent UI ---------- */
@@ -122,6 +122,7 @@ a{color:inherit}
 .fl-label{font-family:var(--serif);font-style:italic;fill:var(--ink-soft);opacity:0;transition:opacity 1.2s var(--ease),fill .6s}
 .fl-label.show{opacity:1}
 .fl-label.fl-read{fill:var(--burgundy)}
+.fl-label.sel{fill:var(--burgundy);font-weight:500}
 .garden-index{list-style:none;padding:3vh 0 0;width:min(1180px,88vw);margin:4vh auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
   gap:.1em 3vw;border-top:1px solid rgba(59,42,34,.18);position:relative}
 .garden-index button{display:flex;align-items:baseline;gap:.7em;width:100%;text-align:left;padding:.5em 0;color:var(--ink);min-height:44px}
@@ -207,7 +208,6 @@ a{color:inherit}
 .paper.in{clip-path:inset(-60px -60px -80px -60px)}
 .paper-fold{position:absolute;left:0;right:0;top:33.3%;height:1px;background:linear-gradient(90deg,transparent,rgba(59,42,34,.09) 10%,rgba(59,42,34,.09) 90%,transparent);
   box-shadow:0 1px 0 rgba(255,255,255,.7)}
-.paper-date{margin:0;font-size:22px;color:var(--ink-soft);opacity:.8}
 .paper-salute{font-size:clamp(36px,4vw,50px);margin:.3em 0 .7em;color:var(--burgundy)}
 .paper-body{font-size:clamp(18px,1.1vw + 10px,21px);line-height:1.8;max-width:34em}
 .paper-body p{margin:0 0 1.15em;text-wrap:pretty;opacity:0;transition:opacity 1.4s var(--ease) .9s}
@@ -226,10 +226,10 @@ a{color:inherit}
 .push{position:relative;height:240vh}
 .push-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .push-frame{position:absolute;inset:0}
-.push-border{position:absolute;background:var(--print);box-shadow:0 30px 60px -28px rgba(59,42,34,.55);will-change:transform,opacity}
+.push-border{position:absolute;background:var(--print);box-shadow:0 30px 60px -28px rgba(59,42,34,.55);transform-origin:0 0;will-change:transform,opacity}
 .push-photo{position:absolute;inset:0;overflow:hidden;will-change:clip-path}
-.push-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;will-change:transform}
-.push-photo::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(to bottom,transparent,rgba(246,240,228,.75) 70%,var(--ivory));opacity:var(--fade,0)}
+.push-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;will-change:transform}
+.push-photo::after{content:"";position:absolute;inset:auto 0 0 0;height:36%;background:linear-gradient(to bottom,transparent,rgba(246,240,228,.7) 72%,var(--ivory));opacity:var(--fade,0)}
 .push-text{position:absolute;left:8vw;bottom:9vh;max-width:min(980px,80vw);z-index:2;opacity:0}
 .push-text .smallcaps{color:var(--sage)}
 .push-text blockquote{margin:.3em 0 0;font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(36px,5vw,84px);line-height:1.02;letter-spacing:-.015em}
@@ -246,7 +246,7 @@ a{color:inherit}
 .strip::before{top:13px}.strip::after{bottom:11px}
 .strip-edge{position:absolute;top:28px;left:8vw;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9px;letter-spacing:.3em;color:#d6a861;opacity:.65}
 .frame{position:relative;margin:0;flex:none;cursor:zoom-in}
-.frame img{height:min(50vh,46vw);aspect-ratio:4/3;width:auto;object-fit:cover;filter:saturate(.92) contrast(1.02)}
+.frame img{height:min(50vh,46vw);aspect-ratio:4/3;width:auto;object-fit:cover}
 .frame figcaption{position:absolute;left:0;right:0;bottom:-26px;display:flex;justify-content:space-between;
   font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.14em;color:#d6a861;opacity:.85}
 .frame .mark{position:absolute;inset:-18px -22px;pointer-events:none;overflow:visible}
@@ -258,7 +258,7 @@ a{color:inherit}
 /* the album: prints laid on the table */
 .album{position:relative;width:min(1180px,92vw);margin:14vh auto 0}
 .album-note{font-size:clamp(30px,3vw,44px);color:var(--burgundy);margin:0 0 2vh 2%;transform:rotate(-3deg);transform-origin:left}
-.prints{position:relative;height:min(76vw,820px)}
+.prints{position:relative;height:min(72vw,800px)}
 .print{position:absolute;margin:0;background:var(--print);padding:12px 12px 14px;cursor:zoom-in;
   box-shadow:0 26px 40px -24px rgba(59,42,34,.6),0 2px 4px rgba(59,42,34,.1);
   opacity:0;transform:translateY(70px) rotate(calc(var(--r) + 7deg));transition:opacity 1.1s var(--ease),transform 1.5s var(--ease),box-shadow .5s}
@@ -269,12 +269,12 @@ a{color:inherit}
 .print .date{font-family:var(--hand);font-size:24px;color:var(--burgundy);line-height:1.1}
 .tape{position:absolute;width:86px;height:24px;background:rgba(222,196,170,.62);box-shadow:0 1px 1px rgba(0,0,0,.04)}
 .print .tape{top:-11px;left:50%;margin-left:-43px;transform:rotate(-4deg)}
-.print-1{--r:-4deg;left:1%;top:3%;width:29%}
-.print-2{--r:3deg;left:33%;top:12%;width:27%;z-index:2}
+.print-1{--r:-4deg;left:0;top:2%;width:31%}
+.print-2{--r:3deg;left:30%;top:14%;width:29%;z-index:2}
 .print-2 .tape{left:18%;transform:rotate(7deg)}
-.print-3{--r:-2deg;left:56%;top:42%;width:42%;z-index:3}
+.print-3{--r:-2deg;left:54%;top:36%;width:45%;z-index:3}
 .print-3 .tape{left:82%;transform:rotate(-10deg)}
-.pressed-print{position:absolute;left:30%;top:66%;width:110px;color:var(--rose);opacity:.5;transform:rotate(-58deg);pointer-events:none}
+.pressed-print{position:absolute;left:24%;top:70%;width:110px;color:var(--rose);opacity:.5;transform:rotate(-58deg);pointer-events:none}
 
 .portraits{position:relative;width:min(1180px,90vw);margin:16vh auto 0;padding:12vh 0 26vh;min-height:110vh}
 .portraits-name{position:absolute;left:-2vw;top:0;margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(140px,25vw,400px);line-height:.8;
@@ -292,14 +292,14 @@ a{color:inherit}
 .dusk{height:46vh;background:linear-gradient(to bottom,var(--ivory),#cbb9a3 35%,#5b4639 70%,var(--night))}
 
 /* ---------- 06 the last page ---------- */
-.final{position:relative;height:440vh;background:var(--night);color:var(--cream)}
+.final{position:relative;height:520vh;background:var(--night);color:var(--cream)}
 .final-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .final-photo{position:absolute;right:0;top:0;width:62vw;height:100%;overflow:hidden;opacity:0;will-change:opacity}
-.final-photo img{width:100%;height:100%;object-fit:cover;object-position:52% 45%;will-change:transform}
+.final-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;will-change:transform}
 .final-dark{position:absolute;inset:0;background:var(--night);will-change:opacity}
-.final-sun{position:absolute;inset:0;background:radial-gradient(circle at 53% 30%,rgba(255,206,120,.5),rgba(255,180,90,.12) 24%,transparent 50%);
+.final-sun{position:absolute;inset:0;background:radial-gradient(circle at 53% 28%,rgba(255,210,140,.32),rgba(255,190,110,.08) 22%,transparent 44%);
   mix-blend-mode:screen;opacity:0;will-change:opacity}
-.final-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--night),rgba(33,24,20,.35) 24%,transparent 48%)}
+.final-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--night),rgba(33,24,20,.3) 12%,transparent 26%)}
 .last-bloom{position:absolute;left:50%;top:50%;width:150px;height:auto;margin:-120px 0 0 -75px;overflow:visible;z-index:3;transform-origin:50% 50%;will-change:transform}
 .last-bloom .ln{fill:none;stroke:var(--rose-soft);stroke-width:1.3;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .last-bloom .ln.green{stroke:#9fae8f}
@@ -354,8 +354,10 @@ a{color:inherit}
   .note-nav span:not(.note-count){display:none}
   .letter{padding:16vh 5vw 16vh}
   .paper{padding:58px 24px 56px;transform:none}
-  .paper-date{font-size:20px}
-  .sketch{position:relative;float:right;width:92px;top:auto;right:auto;margin:-24px -6px 10px 14px}
+  .sketch{position:relative;width:96px;top:auto;right:auto;margin:-30px -4px 6px auto}
+  .paper-body{line-height:1.75}
+  .paper-body p{margin-bottom:1em}
+  .paper-salute{margin-top:0}
   .push{height:200vh}
   .push-text{left:6vw;right:6vw;bottom:8vh;max-width:none}
   .push-text blockquote{font-size:clamp(30px,8.4vw,44px)}
@@ -372,7 +374,7 @@ a{color:inherit}
   .portraits{padding:6vh 0 16vh;min-height:0;margin-top:12vh}
   .portrait-1{width:62%;margin-left:34%}
   .portrait-2{width:82%;margin-left:3%;margin-top:7vh}
-  .final{height:400vh}
+  .final{height:460vh}
   .final-photo{width:100%;height:56vh}
   .final-photo img{object-position:55% 40%}
   .final-photo::after{background:linear-gradient(to top,var(--night),rgba(33,24,20,.2) 32%,transparent 55%)}
@@ -381,6 +383,13 @@ a{color:inherit}
   .final-lines p{font-size:clamp(30px,8.6vw,40px)}
   .colophon{padding-bottom:5vh;font-size:.85rem}
   .chapter-name{display:none}
+}
+/* portrait tablets: stack the ending like a phone so the landscape sunset is not cropped */
+@media (min-width:701px) and (max-aspect-ratio:9/10){
+  .final-photo{width:100%;height:auto;aspect-ratio:4/3}
+  .final-photo::after{background:linear-gradient(to top,var(--night),rgba(33,24,20,.2) 30%,transparent 55%)}
+  .final-text{left:8vw;right:8vw;top:auto;bottom:12vh;transform:none;width:auto}
+  .bloom-slot{position:absolute;right:0;top:-150px;width:84px;height:136px;margin:0}
 }
 @media (max-width:360px){
   .opening-name{font-size:84px}

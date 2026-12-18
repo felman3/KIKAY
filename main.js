@@ -37,7 +37,7 @@
     ['f6-point', '13:37:47', 'Me pointing at the camera, Kikay pointing at herself, surprised']];
   $('#strip').innerHTML = `<span class="strip-edge" aria-hidden="true">KIKAY 400 &nbsp;·&nbsp; 27 · V · 26</span>` + frames.map(([img, time, alt], i) => `
     <figure class="frame" tabindex="0" role="button" data-zoom="img/${img}.webp" data-date="${C.memories.sheet.date}, ${time.slice(0, 5)}" aria-label="View larger: ${esc(alt)}">
-      <img src="img/${img}-s.webp" srcset="img/${img}-s.webp 900w, img/${img}.webp 1800w" sizes="(max-width:700px) 76vw, 66vh" alt="${esc(alt)}" loading="lazy" decoding="async">
+      <img src="img/${img}-s.webp" width="900" height="675" srcset="img/${img}-s.webp 900w, img/${img}.webp 1800w" sizes="(max-width:700px) 76vw, 66vh" alt="${esc(alt)}" loading="lazy" decoding="async">
       <figcaption aria-hidden="true"><span>${time}</span><span>${i + 1}A ▸</span></figcaption>
       ${i === 0 ? `<svg class="mark" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path d="M52 4C78 3 97 16 97 38C97 62 76 77 48 76C20 75 3 62 3 40C3 18 22 6 46 5C58 4.5 66 6 70 9"/></svg><span class="mark-text" aria-hidden="true">${esc(C.memories.sheet.mark)}</span>` : ''}
     </figure>`).join('');
@@ -48,13 +48,13 @@
   $('#prints').innerHTML = C.memories.prints.map((p, i) => `
     <figure class="print print-${i + 1}" tabindex="0" role="button" data-zoom="img/${p.img}.webp" data-date="${esc(p.date)}" aria-label="View larger: ${esc(printAlt[p.img] || p.date)}">
       <span class="tape" aria-hidden="true"></span>
-      <img src="img/${p.img}-s.webp" srcset="img/${p.img}-s.webp 900w, img/${p.img}.webp 1800w" sizes="(max-width:700px) 74vw, 36vw" alt="${esc(printAlt[p.img] || '')}" loading="lazy" decoding="async">
+      <img src="img/${p.img}-s.webp" width="${p.img === 'beige' ? 900 : 675}" height="${p.img === 'beige' ? 675 : 900}" srcset="img/${p.img}-s.webp ${p.img === 'beige' ? 900 : 675}w, img/${p.img}.webp ${p.img === 'beige' ? 1800 : 1350}w" sizes="(max-width:700px) 74vw, 36vw" alt="${esc(printAlt[p.img] || '')}" loading="lazy" decoding="async">
       <figcaption><span class="date">${esc(p.date)}</span>${p.caption ? `<span class="cap${isPh(p.caption) ? ' ph' : ''}">${esc(p.caption)}</span>` : ''}</figcaption>
     </figure>`).join('') + '<svg class="pressed-print" viewBox="0 0 200 300" aria-hidden="true"><use href="#pressedFern"/></svg>';
   const portAlt = { 'kikay-wink': 'Kikay winking and scrunching her face at the camera', 'kikay-bear': 'Kikay smiling, hugging a grey bear pillow against a green curtain' };
   $('#portraits').insertAdjacentHTML('beforeend', C.memories.portraits.map((p, i) => `
     <figure class="portrait portrait-${i + 1}" tabindex="0" role="button" data-zoom="img/${p.img}.webp" data-date="${esc(p.date)}" aria-label="View larger: ${esc(portAlt[p.img] || 'Kikay')}">
-      <div class="pic"><img src="img/${p.img}-s.webp" srcset="img/${p.img}-s.webp 675w, img/${p.img}.webp 1350w" sizes="(max-width:700px) 80vw, 42vw" alt="${esc(portAlt[p.img] || 'Kikay')}" loading="lazy" decoding="async"></div>
+      <div class="pic"><img src="img/${p.img}-s.webp" width="675" height="900" srcset="img/${p.img}-s.webp 675w, img/${p.img}.webp 1350w" sizes="(max-width:700px) 80vw, 42vw" alt="${esc(portAlt[p.img] || 'Kikay')}" loading="lazy" decoding="async"></div>
       <figcaption><span class="date">${esc(p.date)}</span>${p.caption ? `<p class="cap${isPh(p.caption) ? ' ph' : ''}">${esc(p.caption)}</p>` : ''}</figcaption>
     </figure>`).join(''));
 
@@ -155,6 +155,7 @@
     const fig = e.target.closest && e.target.closest('[data-zoom]');
     if (fig && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLight(fig); }
     if (e.key === 'Escape') closeLight();
+    if (e.key === 'Tab' && !lb.hidden) { e.preventDefault(); $('#lightClose').focus(); }
   });
   lb.addEventListener('click', closeLight);
 
@@ -185,24 +186,34 @@
     const narrow = vw / vh < .9;
     T = narrow ? { x: 0, w: vw, h: vw * .75, y: Math.max(vh * .1, (vh - vw * .75) / 2 - vh * .1) } : { x: 0, y: 0, w: vw, h: vh };
     Object.assign(pPhoto.style, { left: T.x + 'px', top: T.y + 'px', width: T.w + 'px', height: T.h + 'px' });
+    Object.assign(pBorder.style, { left: 0, top: 0, width: T.w + 'px', height: T.h + 'px' });
     pPhoto.style.setProperty('--fade', 0);
     const s = slot.getBoundingClientRect(), st = $('.final-stage').getBoundingClientRect();
     slotC = { x: s.left - st.left + s.width / 2, y: s.top - st.top + s.height / 2, scale: s.height / 244 };
+    measure();
     tick(true);
   }
   addEventListener('resize', () => { clearTimeout(layout.t); layout.t = setTimeout(layout, 120); });
 
   // where the mirror sits inside the photograph (fractions of the image)
   const MIR = { l: .155, r: .787, t: .156, b: .859, ox: .471, oy: .507 }, Z0 = 1.25;
+  // Scroll is eased a little on mouse and trackpad so wheel steps glide
+  // instead of jumping; touch scrolling is already smooth, and reduced
+  // motion gets no easing at all.
+  const smooth = !reduce && matchMedia('(pointer: fine)').matches;
+  let sy = scrollY, lastY = -1;
+  const box = new Map();
+  function measure() { [first, push, sheet, fin, portraits].forEach(el => { const r = el.getBoundingClientRect(); box.set(el, { top: r.top + scrollY, h: r.height }); }); }
   function progress(el) {
-    const r = el.getBoundingClientRect();
-    return clamp(-r.top / Math.max(1, r.height - vh));
+    const b = box.get(el); if (!b) return 0;
+    return clamp((sy - b.top) / Math.max(1, b.h - vh));
   }
-  let lastY = -1;
   function tick(force) {
-    const y = scrollY;
-    if (!force && y === lastY) return;
-    lastY = y;
+    const target = scrollY;
+    sy = smooth && !force ? sy + (target - sy) * .16 : target;
+    if (Math.abs(target - sy) < .5) sy = target;
+    if (!force && sy === lastY) return;
+    lastY = sy;
 
     /* 02 ─ light through the mirror, the camera pulls back, the moment becomes a print */
     const p = reduce ? 1 : progress(first);
@@ -235,7 +246,10 @@
     const sS = lerp(S.h / T.h, 1, g), ox = lerp(S.x + S.w / 2 - (T.x + T.w / 2), 0, g), oy = lerp(S.y + S.h / 2 - (T.y + T.h / 2), 0, g);
     pImg.style.transform = `translate(${ox.toFixed(1)}px,${oy.toFixed(1)}px) scale(${sS.toFixed(4)})`;
     const pad = lerp(12, 0, g);
-    Object.assign(pBorder.style, { left: (Rx - pad) + 'px', top: (Ry - pad) + 'px', width: (Rw + pad * 2) + 'px', height: (Rh + pad * 2 + lerp(36, 0, g)) + 'px', opacity: (1 - seg(g, .75, 1)).toFixed(3) });
+    // the white border is a plain box moved and scaled with transform only (no layout work)
+    const bw = Rw + pad * 2, bh = Rh + pad * 2 + lerp(36, 0, g);
+    pBorder.style.transform = `translate(${(Rx - pad).toFixed(1)}px,${(Ry - pad).toFixed(1)}px) scale(${(bw / T.w).toFixed(4)},${(bh / T.h).toFixed(4)})`;
+    pBorder.style.opacity = (1 - seg(g, .75, 1)).toFixed(3);
     const rot = lerp(2.2, 0, g);
     pFrame.style.transform = `rotate(${rot.toFixed(2)}deg)`;
     pFrame.style.transformOrigin = `${Rx + Rw / 2}px ${Ry + Rh / 2}px`;
@@ -248,31 +262,31 @@
     const sp = reduce ? 0 : progress(sheet);
     const travel = Math.max(0, strip.scrollWidth - vw + vw * .12);
     strip.style.transform = `translateX(${(-ease(sp) * travel).toFixed(1)}px)`;
-    if (sp > .04 || (reduce && sheet.getBoundingClientRect().top < vh * .6)) sheet.classList.add('marked');
+    if (sp > .04 || (reduce && box.get(sheet) && box.get(sheet).top - sy < vh * .6)) sheet.classList.add('marked');
 
     /* 05d ─ her name drifts slower than the portraits */
     if (!reduce) {
-      const r = portraits.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < vh) pName.style.transform = `translateY(${(-r.top * .18).toFixed(1)}px)`;
+      const b = box.get(portraits), top = b ? b.top - sy : 0;
+      if (b && top < vh && top + b.h > 0) pName.style.transform = `translateY(${(-top * .18).toFixed(1)}px)`;
     }
 
     /* 06 ─ quiet. one flower. the light comes up. a few words. dusk. */
     const fp = reduce ? 1 : progress(fin);
-    const draw = seg(fp, .06, .34);
+    const draw = seg(fp, .05, .3);
     bloomLines.forEach((ln, i) => { ln.style.strokeDashoffset = (1 - clamp(draw * 1.9 - i * .3)).toFixed(3); });
-    bloomFill.style.fillOpacity = (seg(fp, .3, .4) * .38).toFixed(3);
-    bloomDisc.style.fillOpacity = (seg(fp, .32, .4) * .9).toFixed(3);
-    const mv = ease(seg(fp, .38, .56));
+    bloomFill.style.fillOpacity = (seg(fp, .26, .34) * .38).toFixed(3);
+    bloomDisc.style.fillOpacity = (seg(fp, .28, .34) * .9).toFixed(3);
+    const mv = ease(seg(fp, .35, .5));
     if (slotC) {
       const bx = vw / 2, by = vh / 2 - 120 + 122, s0 = Math.min(1.5, vh / 520);
       bloom.style.transform = `translate(${(lerp(0, slotC.x - bx, mv)).toFixed(1)}px,${(lerp(0, slotC.y - by, mv)).toFixed(1)}px) scale(${lerp(s0, slotC.scale, mv).toFixed(4)})`;
     }
-    const show = ease(seg(fp, .42, .62)), lit = ease(seg(fp, .46, .7)), dusk = reduce ? 0 : ease(seg(fp, .9, 1));
+    const show = ease(seg(fp, .38, .56)), lit = ease(seg(fp, .42, .64)), dusk = reduce ? 0 : ease(seg(fp, .92, 1));
     finPhoto.style.opacity = show.toFixed(3);
     finDark.style.opacity = (Math.max(1 - lit, dusk * .4)).toFixed(3);
-    finSun.style.opacity = (seg(fp, .52, .74) * .9 * (1 - dusk * .6)).toFixed(3);
-    finImg.style.transform = `scale(${lerp(1.08, 1, ease(seg(fp, .42, .95))).toFixed(4)})`;
-    fin.classList.toggle('lit', fp > .66);
+    finSun.style.opacity = (seg(fp, .5, .7) * (1 - dusk * .6)).toFixed(3);
+    finImg.style.transform = `scale(${lerp(1.06, 1, ease(seg(fp, .38, .95))).toFixed(4)})`;
+    fin.classList.toggle('lit', fp > .64);
     fin.classList.toggle('signed', fp > .78);
 
     /* chapter mark */
@@ -289,6 +303,8 @@
     }
   }
   function loop() { tick(); requestAnimationFrame(loop); }
+  // re-measure whenever the page's height changes (the letter opening, fonts, images)
+  if (window.ResizeObserver) new ResizeObserver(() => { measure(); tick(true); }).observe(document.body);
   layout(); requestAnimationFrame(loop);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   fImg.decode && fImg.decode().then(() => tick(true)).catch(() => {});

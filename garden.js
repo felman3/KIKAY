@@ -107,10 +107,10 @@
         f += `<g transform="translate(${x} ${y}) scale(${s})"><path d="${d}" fill="#fdfaf2"/><circle r="3" fill="#e9d79c"/></g>`;
         k += `<g transform="translate(${x} ${y}) scale(${s})"><path d="${d}"/><circle r="3"/></g>`;
       });
-      const buds = '<ellipse cx="-7" cy="-28" rx="4.2" ry="8.5" transform="rotate(-14 -7 -28)"/><ellipse cx="15" cy="-22" rx="3.6" ry="7.5" transform="rotate(18 15 -22)"/><ellipse cx="34" cy="-4" rx="3" ry="6" transform="rotate(48 34 -4)"/>';
+      const buds = '<ellipse cx="-5" cy="-21" rx="3.8" ry="7.5" transform="rotate(-14 -5 -21)"/><ellipse cx="13" cy="-17" rx="3.3" ry="6.5" transform="rotate(20 13 -17)"/><ellipse cx="31" cy="0" rx="2.8" ry="5.5" transform="rotate(52 31 0)"/>';
       return [
         f + `<g fill="#f3ead2">${buds}</g>`,
-        k + buds + '<path d="M-4 -19L0 -2M12 -15L6 4M30 0L22 10"/>',
+        k + buds + '<path d="M-3 -14L0 -2M11 -11L6 4M27 4L21 11"/>',
         0
       ];
     },
@@ -131,23 +131,24 @@
       ];
     },
     breath() {
+      // a loose dome of tiny five-petalled florets on hair-thin branches
       const R = rng(11);
       let br = '', dots = '';
-      for (let i = 0; i < 7; i++) {
-        const a = -Math.PI * (.14 + .72 * i / 6) + (R() - .5) * .15, L = 30 + R() * 22;
+      for (let i = 0; i < 8; i++) {
+        const a = -Math.PI * (.12 + .76 * i / 7) + (R() - .5) * .12, L = 28 + R() * 20;
         const ex = L * Math.cos(a), ey = L * Math.sin(a);
         br += `M0 6Q${r1(ex * .4)} ${r1(ey * .5)} ${r1(ex)} ${r1(ey)}`;
-        for (let j = 0; j < 3; j++) {
-          const b = a + (j - 1) * .55 + (R() - .5) * .2, l2 = 8 + R() * 12;
+        for (let j = 0; j < 4; j++) {
+          const b = a + (j - 1.5) * .42 + (R() - .5) * .2, l2 = 7 + R() * 11;
           const fx = ex + l2 * Math.cos(b), fy = ey + l2 * Math.sin(b);
           br += `M${r1(ex)} ${r1(ey)}L${r1(fx)} ${r1(fy)}`;
-          dots += `<circle cx="${r1(fx)}" cy="${r1(fy)}" r="${r1(2.2 + R() * 1.4)}"/>`;
+          dots += `<circle cx="${r1(fx)}" cy="${r1(fy)}" r="${r1(1.6 + R() * 1)}"/>`;
         }
-        dots += `<circle cx="${r1(ex)}" cy="${r1(ey)}" r="${r1(2 + R())}"/>`;
+        dots += `<circle cx="${r1(ex)}" cy="${r1(ey)}" r="${r1(1.5 + R() * .8)}"/>`;
       }
       return [
-        `<g fill="#fdfbf5">${dots}</g>`,
-        `<path d="${br}" stroke="#7d8a6e"/>${dots}`,
+        '',
+        `<path d="${br}" stroke="#7d8a6e" stroke-width=".9"/><g fill="#fdfbf5" stroke="#6b5547" stroke-width=".8">${dots}</g>`,
         0
       ];
     }
@@ -184,8 +185,8 @@
              leafG(2, -4, -70, lance(L * .88, L * .11, .1), `M0 0L${r1(L * .85)} ${r1(-L * .07)}`);
     },
     daisy() {
-      return [[-168, 46], [-142, 54], [-115, 40], [-62, 42], [-34, 52], [-10, 44]]
-        .map(([a, L]) => leafG(0, -2, a, spoon(L, L * .22))).join('');
+      return [[-176, 56], [-156, 50], [-132, 38], [-48, 40], [-24, 52], [-4, 58]]
+        .map(([a, L]) => leafG(0, -2, a, spoon(L, L * .19), `M0 0L${r1(L * .8)} 0`)).join('');
     },
     lily(c) {
       let s = '';
@@ -329,7 +330,7 @@
       const hit = sw.querySelector('.fl-hit');
       hit.addEventListener('click', () => { p.nodV += 3.5; openNote(p.idx); });
       hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNote(p.idx); } });
-      hit.addEventListener('pointerenter', () => { p.hover = true; });
+      hit.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') p.hover = true; });
       hit.addEventListener('pointerleave', () => { p.hover = false; });
       hit.addEventListener('focus', () => { p.hover = true; });
       hit.addEventListener('blur', () => { p.hover = false; });
@@ -357,7 +358,7 @@
       p.wash.style.opacity = (wash * .95).toFixed(3);
       p.head.style.opacity = ink > 0 ? 1 : 0;
       // hover lift and a small nod when tapped (a damped spring, no bounce past rest)
-      p.hv += ((p.hover ? 1 : 0) - p.hv) * .12;
+      p.hv += ((p.hover || p.idx === current ? 1 : 0) - p.hv) * .12;
       p.nodV += -p.nod * .08; p.nodV *= .82; p.nod += p.nodV;
       const open = .86 + .14 * ink;
       const sc = p.s * open * (1 + .05 * p.hv);
@@ -408,7 +409,10 @@
     msg.classList.toggle('big', f.message.trim().length <= 2);
     $n('noteCount').textContent = `${i + 1} of ${G.flowers.length}`;
     readSet.add(i);
-    if (svg) { const l = svg.querySelector(`.fl-label[data-i="${i}"]`); if (l) l.classList.add('fl-read'); }
+    if (svg) {
+      svg.querySelectorAll('.fl-label.sel').forEach(l => l.classList.remove('sel'));
+      const l = svg.querySelector(`.fl-label[data-i="${i}"]`); if (l) l.classList.add('fl-read', 'sel');
+    }
     const li = document.querySelector(`#gardenIndex li[data-i="${i}"]`); if (li) li.classList.add('read');
   }
   function openNote(i) {
@@ -429,6 +433,8 @@
   function closeNote() {
     if (note.hidden) return;
     note.classList.remove('open'); scrim.classList.remove('on');
+    current = -1;
+    if (svg) svg.querySelectorAll('.fl-label.sel').forEach(l => l.classList.remove('sel'));
     setTimeout(() => { note.hidden = true; }, 450);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
