@@ -16,7 +16,7 @@ window.CONTENT = {
   /* 01 — the opening screen */
   opening: {
     hello: "Hello there,",          // echoes the words on the Yabangan Brew mirror
-    name: "Kaye",
+    name: "Kikay",
     line: "something made for you, by hand"
   },
 
@@ -53,7 +53,7 @@ window.CONTENT = {
 
   /* 04 — the letter */
   letter: {
-    salutation: "Dear Kaye,",
+    salutation: "Dear Kikay,",
     paragraphs: [
       "I made this for you because some things are easier for me to show than to say. So I wrote them down, and added some flowers that will never wilt.",
       "You take care of me with so much care, and I don't always say thank you enough. You never forget to update me. And through every hard time, you were right there with me. I notice all of it, even the small things.",
@@ -80,8 +80,8 @@ window.CONTENT = {
       { img: "beige",    date: "2 Dec 2026",  caption: "" }
     ],
     portraits: [
-      { img: "kaye-wink", date: "12 Nov 2026", caption: "" },
-      { img: "kaye-bear", date: "6 Dec 2026",  caption: "" }
+      { img: "kikay-wink", date: "12 Nov 2026", caption: "" },
+      { img: "kikay-bear", date: "6 Dec 2026",  caption: "" }
     ]
   },
 
@@ -91,7 +91,7 @@ window.CONTENT = {
     lines: [
       "For you, always. ∞"
     ],
-    sign: "for Kaye",
-    coda: "flowers that never wilt, written in code."   // from the first bouquet
+    sign: "for Kikay",
+    coda: "flowers that never wilt."
   }
 };

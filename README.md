@@ -1,4 +1,4 @@
-# for Kaye
+# for Kikay
 
 A small static site, no build step.
 

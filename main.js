@@ -25,11 +25,11 @@
 
   /* contact sheet: six frames, in the order they were taken */
   const frames = [
-    ['f1-look', '13:29:58', 'Across the table'], ['f2-hand', '13:31:20', 'His hand on her shoulder'], ['f3-hug', '13:34:41', 'Kaye hugging me from behind'],
-    ['f4-scrunch', '13:35:57', 'Kaye scrunching her nose'], ['f5-tongue', '13:36:00', 'Kaye sticking her tongue out'], ['f6-point', '13:37:47', 'Me pointing, Kaye surprised']
+    ['f1-look', '13:29:58', 'Across the table'], ['f2-hand', '13:31:20', 'His hand on her shoulder'], ['f3-hug', '13:34:41', 'Kikay hugging me from behind'],
+    ['f4-scrunch', '13:35:57', 'Kikay scrunching her nose'], ['f5-tongue', '13:36:00', 'Kikay sticking her tongue out'], ['f6-point', '13:37:47', 'Me pointing, Kikay surprised']
   ];
-  const alts = ['Kaye smiling at me across the table', 'My hand reaching over to Kaye, who does not look impressed', 'Kaye hugging me from behind and grinning',
-    'Kaye scrunching her nose beside me', 'Kaye sticking her tongue out beside me', 'Me pointing at the camera, Kaye pointing at herself, surprised'];
+  const alts = ['Kikay smiling at me across the table', 'My hand reaching over to Kikay, who does not look impressed', 'Kikay hugging me from behind and grinning',
+    'Kikay scrunching her nose beside me', 'Kikay sticking her tongue out beside me', 'Me pointing at the camera, Kikay pointing at herself, surprised'];
   $('#strip').innerHTML = frames.map(([img, time], i) => `
     <figure class="frame">
       <img src="img/${img}-s.webp" srcset="img/${img}-s.webp 900w, img/${img}.webp 1800w" sizes="(max-width:700px) 76vw, 66vh" alt="${alts[i]}" loading="lazy" decoding="async">
@@ -38,18 +38,18 @@
     </figure>`).join('');
 
   /* prints and portraits */
-  const printAlt = { ceiling: 'Kaye and me in a low-angle selfie under a ceiling of speaker panels, a monstera behind us',
-    branches: 'The two of us pulling faces in front of a painted branch panel', beige: 'Kaye and me up close, Kaye sticking her tongue out' };
+  const printAlt = { ceiling: 'Kikay and me in a low-angle selfie under a ceiling of speaker panels, a monstera behind us',
+    branches: 'The two of us pulling faces in front of a painted branch panel', beige: 'Kikay and me up close, Kikay sticking her tongue out' };
   $('#prints').innerHTML = C.memories.prints.map((p, i) => `
     <figure class="print print-${i + 1}">
       <img src="img/${p.img}-s.webp" srcset="img/${p.img}-s.webp 900w, img/${p.img}.webp 1800w" sizes="(max-width:700px) 80vw, 40vw" alt="${printAlt[p.img] || ''}" loading="lazy" decoding="async">
       <figcaption><span class="date">${p.date}</span><span class="cap ${isPh(p.caption) ? 'ph' : ''}"></span></figcaption>
     </figure>`).join('');
   $('#prints').querySelectorAll('.cap').forEach((el, i) => { const t = C.memories.prints[i].caption; if (t) el.textContent = t; else el.remove(); });
-  const portAlt = { 'kaye-wink': 'Kaye winking and scrunching her face at the camera', 'kaye-bear': 'Kaye smiling, hugging a grey bear pillow against a green curtain' };
+  const portAlt = { 'kikay-wink': 'Kikay winking and scrunching her face at the camera', 'kikay-bear': 'Kikay smiling, hugging a grey bear pillow against a green curtain' };
   $('#portraits').insertAdjacentHTML('beforeend', C.memories.portraits.map((p, i) => `
     <figure class="portrait portrait-${i + 1}">
-      <div class="pic"><img src="img/${p.img}-s.webp" srcset="img/${p.img}-s.webp 675w, img/${p.img}.webp 1350w" sizes="(max-width:700px) 80vw, 44vw" alt="${portAlt[p.img] || 'Kaye'}" loading="lazy" decoding="async"></div>
+      <div class="pic"><img src="img/${p.img}-s.webp" srcset="img/${p.img}-s.webp 675w, img/${p.img}.webp 1350w" sizes="(max-width:700px) 80vw, 44vw" alt="${portAlt[p.img] || 'Kikay'}" loading="lazy" decoding="async"></div>
       <figcaption><span class="date">${p.date}</span><p class="cap ${isPh(p.caption) ? 'ph' : ''}"></p></figcaption>
     </figure>`).join(''));
   $('#portraits').querySelectorAll('.cap').forEach((el, i) => { const t = C.memories.portraits[i].caption; if (t) el.textContent = t; else el.remove(); });
