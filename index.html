@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=La+Belle+Aurore&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/mirror.webp" imagesrcset="img/mirror-s.webp 675w, img/mirror.webp 1350w" imagesizes="(max-width:700px) 78vw, 64vh" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" href="img/mirror.avif" imagesrcset="img/mirror-s.avif 675w, img/mirror.avif 1350w" imagesizes="(max-width:700px) 78vw, 64vh" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -52,8 +52,9 @@
     <div class="first-print" id="firstPrint">
       <div class="print-back" aria-hidden="true"><span class="hand print-date" data-c="first.date"></span></div>
       <div class="first-photo" id="firstPhoto">
+        <picture><source type="image/avif" srcset="img/mirror-s.avif 675w, img/mirror.avif 1350w" sizes="(max-width:700px) 78vw, 64vh">
         <img src="img/mirror.webp" width="1350" height="1800" srcset="img/mirror-s.webp 675w, img/mirror.webp 1350w" sizes="(max-width:700px) 78vw, 64vh"
-             alt="Kikay and me in the arched mirror at Yabangan Brew; the mirror reads Hello there" decoding="async" fetchpriority="high">
+             alt="Kikay and me in the arched mirror at Yabangan Brew; the mirror reads Hello there" decoding="async" fetchpriority="high"></picture>
         <div class="first-light" aria-hidden="true"></div>
       </div>
     </div>
@@ -114,7 +115,7 @@
     <div class="paper-fold" aria-hidden="true"></div>
     <figure class="sketch">
       <span class="clip" aria-hidden="true"></span>
-      <img src="img/sketch.webp" width="506" height="900" alt="An illustrated drawing of the two of us" loading="lazy" decoding="async">
+      <picture><source type="image/avif" srcset="img/sketch.avif"><img src="img/sketch.webp" width="506" height="900" alt="An illustrated drawing of the two of us" loading="lazy" decoding="async"></picture>
       <figcaption class="hand" data-c="letter.sketchCaption"></figcaption>
     </figure>
     <p class="hand paper-salute" data-c="letter.salutation"></p>
@@ -132,8 +133,9 @@
       <div class="push-frame" id="pushFrame">
         <div class="push-border" id="pushBorder" aria-hidden="true"></div>
         <div class="push-photo" id="pushPhoto">
+          <picture><source type="image/avif" srcset="img/f1-look-s.avif 900w, img/f1-look.avif 1800w" sizes="100vw">
           <img src="img/f1-look.webp" width="1800" height="1350" srcset="img/f1-look-s.webp 900w, img/f1-look.webp 1800w" sizes="100vw"
-               alt="Across a table, Kikay smiling at me while I rest my chin on my hand" loading="lazy" decoding="async">
+               alt="Across a table, Kikay smiling at me while I rest my chin on my hand" loading="lazy" decoding="async"></picture>
         </div>
       </div>
       <div class="push-text" id="pushText"><span class="smallcaps">Chapter five</span><blockquote data-c="memories.theme"></blockquote></div>
@@ -166,8 +168,9 @@
   <div class="m-view" id="mView">
     <div class="m-view-stage">
       <div class="m-view-photo" id="mViewPhoto">
-        <img src="img/morning/1021-view-s.webp" srcset="img/morning/1021-view-s.webp 1000w, img/morning/1021-view.webp 2200w" sizes="(max-width:700px) 240vh, 130vw"
-             width="2200" height="1650" alt="The view from the terrace: green hills, two peaks and a sky full of clouds, with purple flowers along the railing" loading="lazy" decoding="async">
+        <picture><source type="image/avif" srcset="img/morning/1021-view-s.avif 1000w, img/morning/1021-view-m.avif 1400w, img/morning/1021-view.avif 2200w" sizes="(max-width:700px) 135vh, 130vw">
+        <img src="img/morning/1021-view-s.webp" srcset="img/morning/1021-view-s.webp 1000w, img/morning/1021-view-m.webp 1400w, img/morning/1021-view.webp 2200w" sizes="(max-width:700px) 135vh, 130vw"
+             width="2200" height="1650" alt="The view from the terrace: green hills, two peaks and a sky full of clouds, with purple flowers along the railing" loading="lazy" decoding="async"></picture>
       </div>
       <div class="m-view-title" id="mViewTitle">
         <p class="smallcaps">Chapter six</p>
@@ -214,8 +217,9 @@
 <section class="final" id="final" data-chapter="07" data-name="The last page">
   <div class="final-stage">
     <div class="final-photo" id="finalPhoto">
+      <picture><source type="image/avif" srcset="img/sunset-s.avif 900w, img/sunset.avif 1800w" sizes="(max-width:700px) 100vw, 64vw">
       <img src="img/sunset.webp" width="1800" height="1350" srcset="img/sunset-s.webp 900w, img/sunset.webp 1800w" sizes="(max-width:700px) 100vw, 64vw"
-           alt="Kikay and me at sunset, golden light behind the trees" loading="lazy" decoding="async">
+           alt="Kikay and me at sunset, golden light behind the trees" loading="lazy" decoding="async"></picture>
       <div class="final-dark"></div>
       <div class="final-sun"></div>
     </div>
@@ -239,6 +243,9 @@
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph" hidden>
   <img id="lightImg" alt="">
   <p class="hand light-date" id="lightDate"></p>
+  <p class="light-count" id="lightCount" aria-live="polite"></p>
+  <button class="light-nav light-prev" id="lightPrev" aria-label="Previous photograph" hidden>←</button>
+  <button class="light-nav light-next" id="lightNext" aria-label="Next photograph" hidden>→</button>
   <button class="light-close" id="lightClose" aria-label="Close photograph">×</button>
 </div>
 

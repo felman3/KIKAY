@@ -46,13 +46,27 @@
     if (n < 115000) return 'Kikay in profile on a wooden boardwalk under the trees';
     return 'Kikay and me sitting together on a bench in a bamboo garden';
   }
-  const tags = Object.keys(ROLL);
+  const tags = Object.keys(ROLL).sort();   // number-like keys would otherwise jump ahead of the rest
+  const secs = t => +t.slice(0, 2) * 3600 + +t.slice(2, 4) * 60 + +t.slice(4, 6);
+  // split the roll wherever more than five minutes pass between photographs
+  const groups = [];
+  tags.forEach((t, i) => {
+    if (!i || secs(t) - secs(tags[i - 1]) > 300) groups.push([]);
+    groups[groups.length - 1].push([t, i]);
+  });
+  $('#mRoll').dataset.gallery = 'roll';
   $('#rollCount').textContent = `${tags.length} photographs`;
-  $('#mRoll').innerHTML = tags.map((t, i) => {
-    const L = ROLL[t] === 'L';
-    return `<figure class="roll-cell${L ? ' land' : ''}" tabindex="0" role="button" data-zoom="img/morning/roll/${t}.webp" data-date="${DAY}, ${clock(t)}" aria-label="View larger: ${esc(alt(t))}, ${clock(t)}">
-      <img src="img/morning/roll/${t}-t.webp" width="${L ? 360 : 270}" height="${L ? 270 : 360}" alt="${esc(alt(t))}" loading="lazy" decoding="async">
-      <figcaption aria-hidden="true"><span>${clock(t)}</span><span>${i + 1}</span></figcaption></figure>`;
+  $('#mRoll').innerHTML = groups.map(g => {
+    const a = g[0][0], z = g[g.length - 1][0];
+    const span = time(a) === time(z) ? time(a) : `${time(a)} – ${time(z)}`;
+    return `<section class="roll-group" aria-label="${span}, ${g.length} photograph${g.length > 1 ? 's' : ''}">
+      <h3 class="roll-when"><span class="hand">${span}</span><span class="smallcaps">${g.length} photograph${g.length > 1 ? 's' : ''}</span></h3>
+      <div class="roll-row">${g.map(([t, i]) => {
+        const L = ROLL[t] === 'L', ar = L ? 4 / 3 : 3 / 4;
+        return `<figure class="roll-cell" style="--ar:${ar.toFixed(4)}" tabindex="0" role="button" data-zoom="img/morning/roll/${t}.webp" data-date="${DAY}, ${clock(t)}" aria-label="Photograph ${i + 1} of ${tags.length}, ${clock(t)}: ${esc(alt(t))}">
+          <picture><source type="image/avif" srcset="img/morning/roll/${t}-t.avif"><img src="img/morning/roll/${t}-t.webp" width="${L ? 360 : 270}" height="${L ? 270 : 360}" alt="${esc(alt(t))}" loading="lazy" decoding="async"></picture>
+          <figcaption aria-hidden="true">${clock(t)}</figcaption></figure>`;
+      }).join('')}</div></section>`;
   }).join('');
 
   /* ---------- featured photographs ---------- */
@@ -77,8 +91,10 @@
   function fig(name, cls, sizes, extra = '') {
     const [w, h] = SIZE[name], t = TIME[name], cap = (M.captions || {})[name] || '';
     return `<figure class="${cls}" tabindex="0" role="button" data-zoom="img/morning/${name}.webp" data-date="${DAY}, ${clock(t)}" aria-label="View larger: ${esc(ALT[name])}">
-      <div class="pic"><img src="img/morning/${name}-s.webp" srcset="img/morning/${name}-s.webp ${w > h ? 1000 : 750}w, img/morning/${name}.webp ${w}w" sizes="${sizes}"
-        width="${w}" height="${h}" alt="${esc(ALT[name])}" loading="lazy" decoding="async">${extra}</div>
+      <div class="pic"><picture>
+        <source type="image/avif" srcset="img/morning/${name}-s.avif ${w > h ? 1000 : 750}w, img/morning/${name}-m.avif ${w > h ? 1400 : 1050}w, img/morning/${name}.avif ${w}w" sizes="${sizes}">
+        <img src="img/morning/${name}-s.webp" srcset="img/morning/${name}-s.webp ${w > h ? 1000 : 750}w, img/morning/${name}-m.webp ${w > h ? 1400 : 1050}w, img/morning/${name}.webp ${w}w" sizes="${sizes}"
+        width="${w}" height="${h}" alt="${esc(ALT[name])}" loading="lazy" decoding="async"></picture>${extra}</div>
       <figcaption><span class="hand m-time">${time(t)}</span>${cap ? `<span class="m-cap">${esc(cap)}</span>` : ''}</figcaption></figure>`;
   }
   $('#mCafe').innerHTML =
@@ -112,23 +128,33 @@
   const frames = [];
   let flipReady = false, curFrame = 0;
   const flipImg = $('#mFlipImg'), flipClock = $('#mFlipClock'), flipCount = $('#mFlipCount');
+  // one tiny AVIF decode tells us which format this browser can use
+  let ext = 'webp';
+  const probe = new Image();
+  probe.onload = () => { if (probe.width) ext = 'avif'; };
+  probe.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=';
+  const frameSrc = i => `img/morning/flip/${String(i + 1).padStart(2, '0')}.${ext}`;
   function preloadFlip() {
     if (flipReady) return; flipReady = true;
-    FLIP.forEach((_, i) => { const im = new Image(); im.src = `img/morning/flip/${String(i + 1).padStart(2, '0')}.webp`; im.decode && im.decode().catch(() => {}); frames[i] = im; });
+    FLIP.forEach((_, i) => { const im = new Image(); im.src = frameSrc(i); im.decode && im.decode().then(() => { im._ok = true; }).catch(() => { im._ok = true; }); frames[i] = im; });
   }
   new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) preloadFlip(); }), { rootMargin: '150% 0px' }).observe($('#mFlip'));
-  function setFrame(i) {
-    if (i === curFrame) return; curFrame = i;
-    flipImg.src = `img/morning/flip/${String(i + 1).padStart(2, '0')}.webp`;
+  function setFrame(i, force) {
+    if (i === curFrame && !force) return;
+    if (!force && frames[i] && !frames[i]._ok) return;   // wait for the frame rather than flash an empty print
+    curFrame = i;
+    flipImg.src = frames[i] ? frames[i].src : frameSrc(i);
     flipClock.textContent = `${FLIP[i].slice(0, 2)}:${FLIP[i].slice(2, 4)}:${FLIP[i].slice(4)}`;
     flipCount.textContent = `${i + 1} / ${FLIP.length}`;
   }
   if (reduce) { // no flicker: hold the frame where she turns to look at the view
-    setFrame(12);
+    setFrame(12, true);
   }
 
   /* ---------- scroll scenes, driven from the main loop ---------- */
   const view = $('#mView'), viewImg = $('#mViewPhoto img'), viewTitle = $('#mViewTitle'), flip = $('#mFlip');
+  const viewDawn = document.createElement('div'); viewDawn.className = 'm-dawn'; viewDawn.setAttribute('aria-hidden', 'true');
+  $('#mView .m-view-stage').appendChild(viewDawn);
   const drift = [...document.querySelectorAll('#mTerrace .m-print, #mStairs .m-stairs-us')];
   let vh = innerHeight, vw = innerWidth, boxes = new Map();
   function measure() {
@@ -145,6 +171,7 @@
     const p = reduce ? .5 : prog(view, sy);
     const iw = viewImg.offsetWidth, travel = Math.max(0, iw - vw);
     viewImg.style.transform = `translateX(${(-travel * (.1 + .8 * ease(seg(p, 0, 1)))).toFixed(1)}px) scale(${(1.04 - .04 * seg(p, 0, .6)).toFixed(4)})`;
+    viewDawn.style.opacity = reduce ? 0 : (1 - ease(seg(p, 0, .14))).toFixed(3);
     const ti = seg(p, .12, .32);
     viewTitle.style.opacity = reduce ? 1 : ti.toFixed(3);
     viewTitle.style.transform = `translateY(${((1 - ease(ti)) * 18).toFixed(1)}px)`;

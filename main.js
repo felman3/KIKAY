@@ -36,9 +36,10 @@
     ['f4-scrunch', '13:35:57', 'Kikay scrunching her nose beside me'],
     ['f5-tongue', '13:36:00', 'Kikay sticking her tongue out beside me'],
     ['f6-point', '13:37:47', 'Me pointing at the camera, Kikay pointing at herself, surprised']];
+  $('#strip').dataset.gallery = 'sheet';
   $('#strip').innerHTML = `<span class="strip-edge" aria-hidden="true">KIKAY 400 &nbsp;·&nbsp; 27 · V · 26</span>` + frames.map(([img, time, alt], i) => `
     <figure class="frame" tabindex="0" role="button" data-zoom="img/${img}.webp" data-date="${C.memories.sheet.date}, ${time.slice(0, 5)}" aria-label="View larger: ${esc(alt)}">
-      <img src="img/${img}-s.webp" width="900" height="675" srcset="img/${img}-s.webp 900w, img/${img}.webp 1800w" sizes="(max-width:700px) 76vw, 66vh" alt="${esc(alt)}" loading="lazy" decoding="async">
+      <picture><source type="image/avif" srcset="img/${img}-s.avif 900w, img/${img}.avif 1800w" sizes="(max-width:700px) 76vw, 66vh"><img src="img/${img}-s.webp" width="900" height="675" srcset="img/${img}-s.webp 900w, img/${img}.webp 1800w" sizes="(max-width:700px) 76vw, 66vh" alt="${esc(alt)}" loading="lazy" decoding="async"></picture>
       <figcaption aria-hidden="true"><span>${time}</span><span>${i + 1}A ▸</span></figcaption>
       ${i === 0 ? `<svg class="mark" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path d="M52 4C78 3 97 16 97 38C97 62 76 77 48 76C20 75 3 62 3 40C3 18 22 6 46 5C58 4.5 66 6 70 9"/></svg><span class="mark-text" aria-hidden="true">${esc(C.memories.sheet.mark)}</span>` : ''}
     </figure>`).join('');
@@ -49,13 +50,14 @@
   $('#prints').innerHTML = C.memories.prints.map((p, i) => `
     <figure class="print print-${i + 1}" tabindex="0" role="button" data-zoom="img/${p.img}.webp" data-date="${esc(p.date)}" aria-label="View larger: ${esc(printAlt[p.img] || p.date)}">
       <span class="tape" aria-hidden="true"></span>
-      <img src="img/${p.img}-s.webp" width="${p.img === 'beige' ? 900 : 675}" height="${p.img === 'beige' ? 675 : 900}" srcset="img/${p.img}-s.webp ${p.img === 'beige' ? 900 : 675}w, img/${p.img}.webp ${p.img === 'beige' ? 1800 : 1350}w" sizes="(max-width:700px) 74vw, 36vw" alt="${esc(printAlt[p.img] || '')}" loading="lazy" decoding="async">
+      ${(() => { const L = p.img === 'beige', sw = L ? 900 : 675, fw = L ? 1800 : 1350, sz = '(max-width:700px) 74vw, 36vw';
+        return `<picture><source type="image/avif" srcset="img/${p.img}-s.avif ${sw}w, img/${p.img}.avif ${fw}w" sizes="${sz}"><img src="img/${p.img}-s.webp" width="${sw}" height="${L ? 675 : 900}" srcset="img/${p.img}-s.webp ${sw}w, img/${p.img}.webp ${fw}w" sizes="${sz}" alt="${esc(printAlt[p.img] || '')}" loading="lazy" decoding="async"></picture>`; })()}
       <figcaption><span class="date">${esc(p.date)}</span>${p.caption ? `<span class="cap${isPh(p.caption) ? ' ph' : ''}">${esc(p.caption)}</span>` : ''}</figcaption>
     </figure>`).join('') + '<svg class="pressed-print" viewBox="0 0 200 300" aria-hidden="true"><use href="#pressedFern"/></svg>';
   const portAlt = { 'kikay-wink': 'Kikay winking and scrunching her face at the camera', 'kikay-bear': 'Kikay smiling, hugging a grey bear pillow against a green curtain' };
   $('#portraits').insertAdjacentHTML('beforeend', C.memories.portraits.map((p, i) => `
     <figure class="portrait portrait-${i + 1}" tabindex="0" role="button" data-zoom="img/${p.img}.webp" data-date="${esc(p.date)}" aria-label="View larger: ${esc(portAlt[p.img] || 'Kikay')}">
-      <div class="pic"><img src="img/${p.img}-s.webp" width="675" height="900" srcset="img/${p.img}-s.webp 675w, img/${p.img}.webp 1350w" sizes="(max-width:700px) 80vw, 42vw" alt="${esc(portAlt[p.img] || 'Kikay')}" loading="lazy" decoding="async"></div>
+      <div class="pic"><picture><source type="image/avif" srcset="img/${p.img}-s.avif 675w, img/${p.img}.avif 1350w" sizes="(max-width:700px) 80vw, 42vw"><img src="img/${p.img}-s.webp" width="675" height="900" srcset="img/${p.img}-s.webp 675w, img/${p.img}.webp 1350w" sizes="(max-width:700px) 80vw, 42vw" alt="${esc(portAlt[p.img] || 'Kikay')}" loading="lazy" decoding="async"></picture></div>
       <figcaption><span class="date">${esc(p.date)}</span>${p.caption ? `<p class="cap${isPh(p.caption) ? ' ph' : ''}">${esc(p.caption)}</p>` : ''}</figcaption>
     </figure>`).join(''));
 
@@ -119,46 +121,93 @@
   });
 
   /* ---------- a closer look at a photograph ---------- */
-  const lb = $('#lightbox'), lbImg = $('#lightImg');
-  let lbFrom = null, lbFocus = null;
+  // Opens from wherever the photograph sits on the page. Photographs that
+  // belong to a set (the contact sheet, the film strip) can be browsed with
+  // the arrows, the arrow keys or a swipe.
+  const lb = $('#lightbox'), lbImg = $('#lightImg'), lbPrev = $('#lightPrev'), lbNext = $('#lightNext'), lbCount = $('#lightCount');
+  let lbFrom = null, lbFocus = null, lbSet = null, lbIdx = 0, lbToken = 0;
   function rectTransform(from, to) {
     const s = from.width / to.width;
     return `translate(${(from.left + from.width / 2) - (to.left + to.width / 2)}px,${(from.top + from.height / 2) - (to.top + to.height / 2)}px) scale(${s})`;
   }
+  function loadBig(fig) {
+    const tok = ++lbToken, big = new Image();
+    big.src = fig.dataset.zoom;
+    big.decode().then(() => { if (!lb.hidden && tok === lbToken) lbImg.src = big.src; }).catch(() => {});
+  }
+  function showMeta(fig) {
+    $('#lightDate').textContent = fig.dataset.date || '';
+    if (lbSet) lbCount.textContent = `${lbIdx + 1} / ${lbSet.length}`;
+  }
   function openLight(fig) {
     const img = fig.querySelector('img');
+    const g = fig.closest('[data-gallery]');
+    lbSet = g ? [...g.querySelectorAll('[data-zoom]')] : null;
+    lbIdx = lbSet ? lbSet.indexOf(fig) : 0;
+    lbPrev.hidden = lbNext.hidden = !lbSet; lbCount.textContent = '';
     lbFrom = img; lbFocus = document.activeElement;
     lbImg.src = img.currentSrc || img.src; lbImg.alt = img.alt;
-    $('#lightDate').textContent = fig.dataset.date || '';
+    showMeta(fig);
     lb.hidden = false;
-    const big = new Image(); big.src = fig.dataset.zoom; big.decode().then(() => { if (!lb.hidden) lbImg.src = big.src; }).catch(() => {});
+    loadBig(fig);
     lbImg.style.transition = 'none';
     lbImg.style.transform = reduce ? 'none' : rectTransform(img.getBoundingClientRect(), lbImg.getBoundingClientRect());
     requestAnimationFrame(() => requestAnimationFrame(() => {
       lb.classList.add('open');
-      lbImg.style.transition = 'transform .7s cubic-bezier(.22,.61,.36,1)';
+      lbImg.style.transition = 'transform .7s cubic-bezier(.22,.61,.36,1), opacity .25s';
       lbImg.style.transform = 'none';
     }));
     $('#lightClose').focus({ preventScroll: true });
+  }
+  function stepLight(dir) {
+    if (!lbSet) return;
+    lbIdx = (lbIdx + dir + lbSet.length) % lbSet.length;
+    const fig = lbSet[lbIdx], img = fig.querySelector('img');
+    lbFrom = img; lbImg.style.opacity = 0;
+    setTimeout(() => {
+      lbImg.src = img.currentSrc || img.src; lbImg.alt = img.alt; lbImg.style.opacity = 1;
+      showMeta(fig); loadBig(fig);
+    }, reduce ? 0 : 160);
   }
   function closeLight() {
     if (lb.hidden) return;
     lb.classList.remove('open');
     if (!reduce && lbFrom) lbImg.style.transform = rectTransform(lbFrom.getBoundingClientRect(), lbImg.getBoundingClientRect());
     setTimeout(() => { lb.hidden = true; lbImg.style.transform = 'none'; }, reduce ? 0 : 560);
-    if (lbFocus && lbFocus.focus) lbFocus.focus({ preventScroll: true });
+    const back = lbSet ? lbSet[lbIdx] : lbFocus;
+    if (back && back.focus) back.focus({ preventScroll: true });
   }
   document.addEventListener('click', e => {
+    if (e.target.closest('#lightbox')) return;
     const fig = e.target.closest('[data-zoom]');
     if (fig) openLight(fig);
   });
   document.addEventListener('keydown', e => {
+    if (!lb.hidden) {
+      if (e.key === 'Escape') closeLight();
+      else if (e.key === 'ArrowRight') stepLight(1);
+      else if (e.key === 'ArrowLeft') stepLight(-1);
+      else if (e.key === 'Tab') { // keep focus inside the viewer
+        e.preventDefault();
+        const items = [lbPrev, lbNext, $('#lightClose')].filter(b => !b.hidden);
+        const at = items.indexOf(document.activeElement);
+        items[(at + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
+      }
+      return;
+    }
     const fig = e.target.closest && e.target.closest('[data-zoom]');
     if (fig && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLight(fig); }
-    if (e.key === 'Escape') closeLight();
-    if (e.key === 'Tab' && !lb.hidden) { e.preventDefault(); $('#lightClose').focus(); }
   });
-  lb.addEventListener('click', closeLight);
+  lbPrev.addEventListener('click', e => { e.stopPropagation(); stepLight(-1); });
+  lbNext.addEventListener('click', e => { e.stopPropagation(); stepLight(1); });
+  lb.addEventListener('click', e => { if (e.target === lb || e.target === lbImg || e.target.id === 'lightClose') closeLight(); });
+  let lx = null, ly = null;
+  lb.addEventListener('touchstart', e => { lx = e.touches[0].clientX; ly = e.touches[0].clientY; }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    if (lx == null) return;
+    const dx = e.changedTouches[0].clientX - lx, dy = e.changedTouches[0].clientY - ly; lx = null;
+    if (lbSet && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); stepLight(dx < 0 ? 1 : -1); }
+  });
 
   /* ---------- reveal on view ---------- */
   const rio = new IntersectionObserver(es => es.forEach(e => {
