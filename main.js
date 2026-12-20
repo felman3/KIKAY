@@ -5,7 +5,8 @@
    03 a garden that draws itself
    04 a sheet of paper laid over the garden; a seal that breaks
    05 a print that grows into the whole screen; film; an album
-   06 quiet, one flower, the light comes up, a few words, dusk */
+   06 one morning (morning.js)
+   07 quiet, one flower, the light comes up, a few words, dusk */
 (function () {
   const C = window.CONTENT;
   const $ = s => document.querySelector(s);
@@ -288,6 +289,9 @@
     finImg.style.transform = `scale(${lerp(1.06, 1, ease(seg(fp, .38, .95))).toFixed(4)})`;
     fin.classList.toggle('lit', fp > .64);
     fin.classList.toggle('signed', fp > .78);
+
+    /* 06 ─ one morning (its scenes live in morning.js) */
+    if (window.MorningTick) window.MorningTick(sy);
 
     /* chapter mark */
     if (started) {

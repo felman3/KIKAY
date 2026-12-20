@@ -158,11 +158,60 @@
   <div class="portraits" id="portraits">
     <p class="portraits-name" id="portraitsName" aria-hidden="true">Kikay</p>
   </div>
+</section>
+
+<!-- 06 ─ one morning (20 December 2026) -->
+<section class="morning" id="morning" data-chapter="06" data-name="One morning">
+
+  <div class="m-view" id="mView">
+    <div class="m-view-stage">
+      <div class="m-view-photo" id="mViewPhoto">
+        <img src="img/morning/1021-view-s.webp" srcset="img/morning/1021-view-s.webp 1000w, img/morning/1021-view.webp 2200w" sizes="(max-width:700px) 240vh, 130vw"
+             width="2200" height="1650" alt="The view from the terrace: green hills, two peaks and a sky full of clouds, with purple flowers along the railing" loading="lazy" decoding="async">
+      </div>
+      <div class="m-view-title" id="mViewTitle">
+        <p class="smallcaps">Chapter six</p>
+        <h2 data-c="morning.title"></h2>
+        <p class="hand m-view-date" data-c="morning.date"></p>
+        <p class="smallcaps m-view-span" data-c="morning.span"></p>
+      </div>
+      <p class="hand m-stamp m-view-stamp" aria-hidden="true">10:21</p>
+    </div>
+  </div>
+
+  <div class="m-cafe" id="mCafe"></div>
+
+  <div class="m-flip" id="mFlip">
+    <div class="m-flip-stage">
+      <div class="m-flip-print">
+        <img id="mFlipImg" src="img/morning/flip/01.webp" width="720" height="960" loading="lazy" alt="Kikay at the terrace railing, mountains behind her" decoding="async">
+        <span class="m-flip-clock" id="mFlipClock" aria-hidden="true">10:19:53</span>
+        <span class="m-flip-count" id="mFlipCount" aria-hidden="true">1 / 18</span>
+      </div>
+      <div class="m-flip-text">
+        <p class="hand">10:19:53 – 10:20:12</p>
+        <p class="smallcaps" data-c="morning.flip"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="m-terrace" id="mTerrace"></div>
+  <div class="m-stairs" id="mStairs"></div>
+  <div class="m-editorial" id="mEditorial"></div>
+  <div class="m-last" id="mLast"></div>
+
+  <div class="m-roll">
+    <header class="m-roll-head">
+      <p class="hand" data-c="morning.roll"></p>
+      <p class="smallcaps"><span data-c="morning.date"></span> &nbsp;·&nbsp; <span id="rollCount"></span></p>
+    </header>
+    <div class="m-roll-grid" id="mRoll"></div>
+  </div>
   <div class="dusk" aria-hidden="true"></div>
 </section>
 
-<!-- 06 ─ the last page -->
-<section class="final" id="final" data-chapter="06" data-name="The last page">
+<!-- 07 ─ the last page -->
+<section class="final" id="final" data-chapter="07" data-name="The last page">
   <div class="final-stage">
     <div class="final-photo" id="finalPhoto">
       <img src="img/sunset.webp" width="1800" height="1350" srcset="img/sunset-s.webp 900w, img/sunset.webp 1800w" sizes="(max-width:700px) 100vw, 64vw"
@@ -213,5 +262,6 @@
 <script src="sound.js"></script>
 <script src="garden.js"></script>
 <script src="main.js"></script>
+<script src="morning.js"></script>
 </body>
 </html>

@@ -85,7 +85,32 @@ window.CONTENT = {
     ]
   },
 
-  /* 06 — the last page (sunset, 4 Jul 2026) */
+  /* 06 — one morning: 59 photographs from 20 December 2026.
+     The times come straight from the photo files. Each caption below
+     is optional: leave it "" and only the time is shown, or write a
+     short line of your own for that photograph. */
+  morning: {
+    title: "One morning",
+    date: "20 December 2026",
+    span: "8:18 – 11:54 am",
+    flip: "eighteen photographs, nineteen seconds",
+    roll: "The whole roll",
+    captions: {
+      "0818-kikay": "",
+      "0828-us": "",
+      "1022-us-bench": "",
+      "1020-us-standing": "",
+      "1022-kikay-laughing": "",
+      "1101-stairs": "",
+      "1102-us-stairs": "",
+      "1121-kikay-hands": "",
+      "1149-boardwalk": "",
+      "1154-us-bamboo": "",
+      "1154-us-bamboo-calm": ""
+    }
+  },
+
+  /* 07 — the last page (sunset, 4 Jul 2026) */
   final: {
     date: "4 Jul 2026",
     lines: [
