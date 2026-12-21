@@ -61,6 +61,22 @@
       <figcaption><span class="date">${esc(p.date)}</span>${p.caption ? `<p class="cap${isPh(p.caption) ? ' ph' : ''}">${esc(p.caption)}</p>` : ''}</figcaption>
     </figure>`).join(''));
 
+  /* the last flower: a cosmos, the one that holds "∞" in the garden */
+  (function () {
+    const TAU = Math.PI * 2, cx = 80, cy = 70;
+    const pt = (r, t) => `${(cx + r * Math.cos(t)).toFixed(1)} ${(cy + r * Math.sin(t)).toFixed(1)}`;
+    let d = '';
+    for (let i = 0; i < 8; i++) {
+      const a = i * TAU / 8 - Math.PI / 2 + .2, w = .34, L = 52;
+      d += `M${cx} ${cy}C${pt(L * .5, a - w)} ${pt(L * 1.02, a - w * .75)} ${pt(L, a - w * .38)}L${pt(L * .9, a - .07)}L${pt(L * 1.01, a)}L${pt(L * .9, a + .07)}L${pt(L, a + w * .38)}C${pt(L * 1.02, a + w * .75)} ${pt(L * .5, a + w)} ${cx} ${cy}`;
+    }
+    let leaf = 'M80 196Q60 190 44 178';
+    for (let i = 1; i < 5; i++) { const x = 80 - i * 8, y = 196 - i * 4.5; leaf += `M${x} ${y}q-4 -8 -10 -12M${x} ${y}q-8 2 -13 8`; }
+    $('#lastBloom').innerHTML = `<path class="fill" d="${d}"/><circle class="disc" cx="${cx}" cy="${cy}" r="9"/>
+      <path class="ln green" d="M80 258C76 220 86 170 80 82"/><path class="ln green" d="${leaf}"/><path class="ln" d="${d}"/><circle class="ln" cx="${cx}" cy="${cy}" r="9"/>`;
+    $('#lastBloom').querySelectorAll('.ln').forEach(p => { p.setAttribute('pathLength', 1); p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1; });
+  })();
+
   /* ---------- opening & sound ---------- */
   const html = document.documentElement, soundBtn = $('#sound'), chapter = $('#chapter');
   let started = false;
@@ -209,7 +225,7 @@
   const sheet = $('#sheet'), strip = $('#strip'), pName = $('#portraitsName'), portraits = $('#portraits');
   const fin = $('#final'), finPhoto = $('#finalPhoto'), finDark = $('.final-dark'), finSun = $('.final-sun'), finImg = finPhoto.querySelector('img');
   const bloom = $('#lastBloom'), slot = $('#bloomSlot');
-  let bq = { W: 1, H: 1 };
+  const bloomLines = [...bloom.querySelectorAll('.ln')], bloomFill = bloom.querySelector('.fill'), bloomDisc = bloom.querySelector('.disc');
   const sections = [...document.querySelectorAll('[data-chapter]')];
   let vh = innerHeight, vw = innerWidth, T = null, slotC = null;
 
@@ -223,8 +239,7 @@
     Object.assign(pBorder.style, { left: 0, top: 0, width: T.w + 'px', height: T.h + 'px' });
     pPhoto.style.setProperty('--fade', 0);
     const s = slot.getBoundingClientRect(), st = $('.final-stage').getBoundingClientRect();
-    if (window.EndBouquet) bq = EndBouquet.size(vw, vh);
-    slotC = { x: s.left - st.left + s.width / 2, y: s.top - st.top + s.height / 2, scale: s.height / bq.H };
+    slotC = { x: s.left - st.left + s.width / 2, y: s.top - st.top + s.height / 2, scale: s.height / 244 };
     measure();
     tick(true);
   }
@@ -305,14 +320,16 @@
       if (b && top < vh && top + b.h > 0) pName.style.transform = `translateY(${(-top * .18).toFixed(1)}px)`;
     }
 
-    /* 07 ─ a bouquet grows in the dark. the light comes up. a few words. dusk. */
+    /* 06 ─ quiet. one flower. the light comes up. a few words. dusk. */
     const fp = reduce ? 1 : progress(fin);
-    // the bouquet grows in the dark: stems, then the daisies open, then the bow is tied
-    if (window.EndBouquet) EndBouquet.set({ stem: seg(fp, .03, .15), open: seg(fp, .13, .27), bow: seg(fp, .25, .34) });
+    const draw = seg(fp, .05, .3);
+    bloomLines.forEach((ln, i) => { ln.style.strokeDashoffset = (1 - clamp(draw * 1.9 - i * .3)).toFixed(3); });
+    bloomFill.style.fillOpacity = (seg(fp, .26, .34) * .38).toFixed(3);
+    bloomDisc.style.fillOpacity = (seg(fp, .28, .34) * .9).toFixed(3);
     const mv = ease(seg(fp, .35, .5));
     if (slotC) {
-      const bx = vw / 2, by = vh / 2;
-      bloom.style.transform = `translate(${(lerp(0, slotC.x - bx, mv)).toFixed(1)}px,${(lerp(0, slotC.y - by, mv)).toFixed(1)}px) scale(${lerp(1, slotC.scale, mv).toFixed(4)})`;
+      const bx = vw / 2, by = vh / 2 - 120 + 122, s0 = Math.min(1.5, vh / 520);
+      bloom.style.transform = `translate(${(lerp(0, slotC.x - bx, mv)).toFixed(1)}px,${(lerp(0, slotC.y - by, mv)).toFixed(1)}px) scale(${lerp(s0, slotC.scale, mv).toFixed(4)})`;
     }
     const show = ease(seg(fp, .38, .56)), lit = ease(seg(fp, .42, .64)), dusk = reduce ? 0 : ease(seg(fp, .92, 1));
     finPhoto.style.opacity = show.toFixed(3);
